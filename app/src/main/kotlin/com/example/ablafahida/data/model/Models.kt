@@ -64,9 +64,9 @@ data class BasketItem(
 
 // حالات الطلب المطابقة للباك إند: pending -> accepted -> ready -> picked_up
 enum class OrderStatus(val apiValue: String, val label: String, val stepIndex: Int) {
-  PENDING("pending", "في انتظار القبول", 0),
-  ACCEPTED("accepted", "تم القبول وجاري التحضير", 1),
-  READY("ready", "جاهز للاستلام", 2),
+  PENDING("pending", "معلق", 0),
+  ACCEPTED("accepted", "مقبول", 1),
+  READY("ready", "جاهز", 2),
   PICKED_UP("picked_up", "تم الاستلام", 3),
   REJECTED("rejected", "مرفوض", -1),
   CANCELLED("cancelled", "ملغي", -1);

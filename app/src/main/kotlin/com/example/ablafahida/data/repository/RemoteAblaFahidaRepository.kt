@@ -247,7 +247,7 @@ private fun KitchenDto.toMother() = Mother(
   id = id,
   name = name,
   kitchenName = kitchenName ?: name,
-  area = area ?: "القاهرة",
+  area = area ?: "دمياط الجديدة",
   distanceKm = distanceKm ?: 1.5,
   story = story ?: "أكل بيتي طازة يوم بيوم.",
   rating = rating ?: 4.9,
@@ -269,7 +269,7 @@ private fun OrderDto.toOrder() = Order(
   pickupCode = pickupCode,
   motherId = kitchenId,
   motherName = kitchenName ?: "مطبخ",
-  area = area ?: "القاهرة",
+  area = area ?: "دمياط الجديدة",
   items = items.map {
     BasketItem(
       dish = Dish(it.dishId, kitchenId, it.dishName, "", it.price, FoodCategory.TAGINES, ""),

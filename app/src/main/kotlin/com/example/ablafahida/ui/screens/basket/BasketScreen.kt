@@ -51,11 +51,11 @@ fun BasketScreen(
   val state by viewModel.basketState.collectAsStateWithLifecycle()
 
   Scaffold(
-    topBar = { AblaTopBar(title = "سلة الطلب", onBack = onBack) },
+    topBar = { AblaTopBar(title = "السلة", onBack = onBack) },
   ) { innerPadding ->
     if (state.items.isEmpty()) {
       Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-        Text("السلة فاضية حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("السلة فارغة", color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       return@Scaffold
     }
@@ -110,7 +110,7 @@ fun BasketScreen(
           border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
           Column(modifier = Modifier.padding(14.dp)) {
-            Text("وقت الاستلام (أقرب موعد بعد ساعتين)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text("وقت الاستلام", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             state.pickupSlots.forEach { slot ->
               Row(
@@ -129,7 +129,7 @@ fun BasketScreen(
         OutlinedTextField(
           value = state.note,
           onValueChange = viewModel::onNoteChange,
-          label = { Text("ملاحظة للمطبخ (اختياري)") },
+          label = { Text("ملاحظة (اختياري)") },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
         )

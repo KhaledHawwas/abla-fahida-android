@@ -68,7 +68,7 @@ fun HomeScreen(
           value = state.searchQuery,
           onValueChange = viewModel::onSearchChange,
           modifier = Modifier.fillMaxWidth(),
-          placeholder = { Text("ابحث عن أكلة أو مطبخ أو منطقة...") },
+          placeholder = { Text("ابحث عن مطبخ أو أكلة...") },
           leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "بحث") },
           singleLine = true,
           shape = RoundedCornerShape(14.dp),
@@ -92,7 +92,7 @@ fun HomeScreen(
       if (state.mothers.isEmpty()) {
         item {
           Text(
-            text = "لا توجد مطابخ مطابقة لبحثك حالياً.",
+            text = "لا توجد نتائج",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -117,7 +117,7 @@ fun HomeScreen(
       ) {
         Icon(Icons.Filled.ShoppingBasket, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text("عرض السلة (${state.basketCount}) • ${state.basketTotalEgp} ج.م")
+        Text("السلة (${state.basketCount}) • ${state.basketTotalEgp} ج.م")
       }
     }
   }

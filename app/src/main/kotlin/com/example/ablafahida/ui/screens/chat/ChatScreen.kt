@@ -94,7 +94,7 @@ fun ChatScreen(
           value = draft,
           onValueChange = { draft = it },
           modifier = Modifier.weight(1f),
-          placeholder = { Text("اكتب رسالتك...") },
+          placeholder = { Text("اكتب رسالة...") },
           shape = RoundedCornerShape(24.dp),
           singleLine = true,
         )

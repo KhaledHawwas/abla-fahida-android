@@ -133,7 +133,7 @@ fun OrderDetailScreen(
               Text("ملاحظة: ${current.note}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(4.dp))
-            Text("الإجمالي: ${current.totalEgp} ج.م (الدفع عند الاستلام)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("الإجمالي: ${current.totalEgp} ج.م", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
           }
         }
       }

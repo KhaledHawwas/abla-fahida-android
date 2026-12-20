@@ -53,7 +53,7 @@ fun ChefDashboardScreen(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
   Scaffold(
-    topBar = { AblaTopBar(title = "لوحة الأم الشيف", onBack = onBack) },
+    topBar = { AblaTopBar(title = "لوحة الشيف", onBack = onBack) },
     floatingActionButton = {
       ExtendedFloatingActionButton(
         onClick = onAddDish,
@@ -75,14 +75,14 @@ fun ChefDashboardScreen(
           color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
           Column(modifier = Modifier.padding(18.dp)) {
-            Text("إجمالي الطلبات اليوم", style = MaterialTheme.typography.titleSmall)
+            Text("إجمالي اليوم", style = MaterialTheme.typography.titleSmall)
             Text("${state.totalEarningsEgp} ج.م", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.secondary)
           }
         }
       }
 
       // الطلبات الواردة
-      item { Text("الطلبات الواردة", style = MaterialTheme.typography.titleLarge) }
+      item { Text("الطلبات", style = MaterialTheme.typography.titleLarge) }
 
       items(state.incomingOrders, key = { it.id }) { order ->
         Card(
@@ -105,7 +105,7 @@ fun ChefDashboardScreen(
                     OutlinedButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.REJECTED) }, modifier = Modifier.weight(1f)) { Text("رفض") }
                   }
                   OrderStatus.ACCEPTED -> {
-                    FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.READY) }, modifier = Modifier.fillMaxWidth()) { Text("جاهز للاستلام") }
+                    FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.READY) }, modifier = Modifier.fillMaxWidth()) { Text("جاهز") }
                   }
                   OrderStatus.READY -> {
                     FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.PICKED_UP) }, modifier = Modifier.fillMaxWidth()) { Text("تم الاستلام") }

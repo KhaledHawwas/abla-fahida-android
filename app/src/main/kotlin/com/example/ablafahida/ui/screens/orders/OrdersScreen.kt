@@ -55,13 +55,13 @@ fun OrdersScreen(
     )
 
     SecondaryTabRow(selectedTabIndex = selectedTab) {
-      Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("الحالية (${active.size})") })
-      Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("السابقة (${past.size})") })
+      Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }, text = { Text("حالية (${active.size})") })
+      Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("سابقة (${past.size})") })
     }
 
     if (shown.isEmpty()) {
       Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("لا توجد طلبات هنا", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("لا توجد طلبات", color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
     } else {
       LazyColumn(

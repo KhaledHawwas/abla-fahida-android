@@ -110,14 +110,14 @@ fun MotherDetailScreen(
               ) {
                 Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("محادثة مع ${currentMother.name}")
+                Text("تواصل مع ${currentMother.name}")
               }
             }
           }
         }
 
         item {
-          Text("قائمة الأطباق", style = MaterialTheme.typography.titleLarge)
+          Text("الأطباق", style = MaterialTheme.typography.titleLarge)
         }
 
         items(dishes, key = { it.id }) { dish ->
@@ -144,7 +144,7 @@ fun MotherDetailScreen(
         ) {
           Icon(Icons.Filled.ShoppingBasket, contentDescription = null)
           Spacer(Modifier.width(8.dp))
-          Text("الذهاب للسلة ($basketCount) • $basketTotal ج.م")
+          Text("السلة ($basketCount) • $basketTotal ج.م")
         }
       }
     }

@@ -9,7 +9,7 @@ import com.example.ablafahida.data.model.Mother
 import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.data.model.OrderStatus
 
-/** بيانات تجريبية بسيطة لتشغيل التطبيق بدون سيرفر */
+/** بيانات تجريبية في دمياط ودمياط الجديدة */
 object MockData {
 
   val mothers: List<Mother> = listOf(
@@ -17,49 +17,49 @@ object MockData {
       id = "m1",
       name = "أبلة فهيدة",
       kitchenName = "مطبخ أبلة فهيدة",
-      area = "مصر الجديدة",
+      area = "دمياط الجديدة - الحي الأول",
       distanceKm = 1.2,
-      story = "بطبخ أكل بيتي بسمن بلدي وخضار طازة يوم بيوم من 25 سنة.",
+      story = "أكل بيتي طازج يومياً.",
       rating = 4.9,
     ),
     Mother(
       id = "m2",
       name = "أم كريم",
-      kitchenName = "حلة أم كريم",
-      area = "المعادي",
-      distanceKm = 2.4,
-      story = "بطبخ من البيت عشان أكون جنب ولادي وأقدم أكل بيتي نضيف.",
+      kitchenName = "مطبخ أم كريم",
+      area = "دمياط الجديدة - المركزية",
+      distanceKm = 2.0,
+      story = "طواجن ومكرونات بيتي.",
       rating = 4.8,
     ),
     Mother(
       id = "m3",
       name = "ماما سعاد",
-      kitchenName = "سفرة ماما سعاد",
-      area = "الدقي",
-      distanceKm = 3.1,
-      story = "متخصصة في الفطير المشلتت الفلاحي والطواجن والحلويات البيتي.",
+      kitchenName = "مطبخ ماما سعاد",
+      area = "دمياط - الأعصر",
+      distanceKm = 3.5,
+      story = "فطير وحلويات بيتي.",
       rating = 4.9,
     ),
     Mother(
       id = "m4",
       name = "أم يوسف",
-      kitchenName = "مطبخ الخير - أم يوسف",
-      area = "مدينة نصر",
-      distanceKm = 4.0,
-      story = "أكل بيتي صحي وخفيف للطلبة والموظفين.",
+      kitchenName = "مطبخ أم يوسف",
+      area = "دمياط - كورنيش النيل",
+      distanceKm = 4.2,
+      story = "مشويات وأكل بيتي خفيف.",
       rating = 4.7,
     ),
   )
 
   val dishes: List<Dish> = listOf(
-    Dish("d1", "m1", "محشي ورق عنب بدبس الرمان", "ورق عنب طازة متسوي بشوربة لحمة بلدي.", 165, FoodCategory.MAHSHI, "يكفي 2-3 أفراد", true),
-    Dish("d2", "m1", "طاجن بامية باللحمة الضاني", "بامية في صلصة طماطم طازة مع أرز بالشعرية.", 230, FoodCategory.TAGINES, "يكفي فردين", true),
-    Dish("d3", "m1", "محشي كرنب بيتي", "كرنب بلدي بخلطة الخضرة والطماطم.", 135, FoodCategory.MAHSHI, "يكفي 2-3 أفراد", false),
-    Dish("d4", "m2", "صينية مكرونة بشاميل", "بشاميل كريمي خفيف ولحمة بلدي صافي.", 185, FoodCategory.TAGINES, "تكفي 3 أفراد", true),
-    Dish("d5", "m2", "ملوخية بالطشة + نص فرخة", "ملوخية خضراء مع أرز بالشعرية ونص فرخة محمرة.", 195, FoodCategory.MOLOKHIA, "يكفي فردين", true),
-    Dish("d6", "m3", "فطير مشلتت بالسمن البلدي", "فطيرة كبيرة مورّقة مع عسل وطحينة.", 140, FoodCategory.BAKING, "تكفي 3 أفراد", true),
-    Dish("d7", "m3", "طاجن أم علي بالمكسرات", "رقاق محمص بلبن ومكسرات وقشطة بلدي.", 95, FoodCategory.DESSERTS, "يكفي فردين", true),
-    Dish("d8", "m4", "شيش طاووق + أرز بسمتي", "فراخ مشوية متبلة بزبادي مع أرز بسمتي.", 175, FoodCategory.GRILLS, "يكفي فردين", true),
+    Dish("d1", "m1", "محشي ورق عنب", "ورق عنب بيتي طازج.", 165, FoodCategory.MAHSHI, "فردين", true),
+    Dish("d2", "m1", "طاجن بامية باللحمة", "بامية باللحمة مع أرز.", 230, FoodCategory.TAGINES, "فردين", true),
+    Dish("d3", "m1", "محشي كرنب", "محشي كرنب بيتي.", 135, FoodCategory.MAHSHI, "فردين", false),
+    Dish("d4", "m2", "مكرونة بشاميل", "صينية مكرونة بشاميل باللحمة.", 185, FoodCategory.TAGINES, "3 أفراد", true),
+    Dish("d5", "m2", "ملوخية ونص فرخة", "ملوخية مع أرز ونص فرخة.", 195, FoodCategory.MOLOKHIA, "فردين", true),
+    Dish("d6", "m3", "فطير مشلتت", "فطير فلاحي بالسمن البلدي.", 140, FoodCategory.BAKING, "3 أفراد", true),
+    Dish("d7", "m3", "طاجن أم علي", "أم علي بالمكسرات والقشطة.", 95, FoodCategory.DESSERTS, "فردين", true),
+    Dish("d8", "m4", "شيش طاووق وأرز", "شيش طاووق مشوي مع أرز بسمتي.", 175, FoodCategory.GRILLS, "فردين", true),
   )
 
   val initialOrders: List<Order> = listOf(
@@ -68,11 +68,11 @@ object MockData {
       pickupCode = "AF-4821",
       motherId = "m1",
       motherName = "أبلة فهيدة",
-      area = "مصر الجديدة",
+      area = "دمياط الجديدة - الحي الأول",
       items = listOf(BasketItem(dishes[0], 1)),
       totalEgp = 165,
-      pickupTimeSlot = "اليوم • 5:30 مساءً",
-      note = "ليمون زيادة لو سمحتي",
+      pickupTimeSlot = "اليوم - 5:30 م",
+      note = "بدون شطة",
       status = OrderStatus.PENDING,
     ),
     Order(
@@ -80,10 +80,10 @@ object MockData {
       pickupCode = "AF-3190",
       motherId = "m2",
       motherName = "أم كريم",
-      area = "المعادي",
+      area = "دمياط الجديدة - المركزية",
       items = listOf(BasketItem(dishes[3], 1)),
       totalEgp = 185,
-      pickupTimeSlot = "الخميس • 6:00 مساءً",
+      pickupTimeSlot = "أمس - 6:00 م",
       note = "",
       status = OrderStatus.PICKED_UP,
     ),
@@ -95,15 +95,15 @@ object MockData {
       motherName = "أبلة فهيدة",
       messages = listOf(
         ChatMessage("msg1", "السلام عليكم، هل ورق العنب فيه شطة؟", true, "2:10 م"),
-        ChatMessage("msg2", "وعليكم السلام، لا من غير شطة خالص.", false, "2:12 م"),
+        ChatMessage("msg2", "وعليكم السلام، لا بدون شطة.", false, "2:12 م"),
       ),
     ),
   )
 
   val pickupTimeSlots: List<String> = listOf(
-    "اليوم • بعد ساعتين (4:00 م)",
-    "اليوم • 5:30 مساءً",
-    "اليوم • 7:00 مساءً",
-    "اليوم • 8:30 مساءً",
+    "اليوم - بعد ساعتين",
+    "اليوم - 5:30 م",
+    "اليوم - 7:00 م",
+    "اليوم - 8:30 م",
   )
 }

@@ -64,13 +64,13 @@ fun AuthScreen(
   ) {
     Spacer(modifier = Modifier.height(12.dp))
     Text(
-      text = "أهلاً بك في أبلة فهيدة",
+      text = "أبلة فهيدة",
       style = MaterialTheme.typography.headlineSmall,
       color = MaterialTheme.colorScheme.primary,
       fontWeight = FontWeight.ExtraBold,
     )
     Text(
-      text = "سجّل دخولك أو أنشئ حساب جديد كعميل أو أم شيف",
+      text = "سجّل دخول أو أنشئ حساب",
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -191,7 +191,7 @@ fun AuthScreen(
     }
 
     TextButton(onClick = onContinueAsGuest) {
-      Text("تصفّح التطبيق مباشرة بدون تسجيل")
+      Text("دخول بدون حساب")
     }
   }
 }

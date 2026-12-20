@@ -67,7 +67,7 @@ fun AccountScreen(
         Spacer(Modifier.height(12.dp))
         if (currentUser == null) {
           Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) {
-            Text("تسجيل الدخول / إنشاء حساب")
+            Text("تسجيل الدخول")
           }
         } else {
           OutlinedButton(onClick = { authViewModel.logout() }, modifier = Modifier.fillMaxWidth()) {
@@ -83,7 +83,7 @@ fun AccountScreen(
       modifier = Modifier.fillMaxWidth().height(52.dp),
       shape = RoundedCornerShape(14.dp),
     ) {
-      Text("لوحة تحكم الأم الشيف", style = MaterialTheme.typography.titleMedium)
+      Text("لوحة الشيف", style = MaterialTheme.typography.titleMedium)
     }
 
     Text(

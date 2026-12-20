@@ -42,7 +42,7 @@ fun MessagesScreen(
 
     if (threads.isEmpty()) {
       Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("لا توجد محادثات بعد", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("لا توجد رسائل", color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
     } else {
       LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

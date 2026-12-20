@@ -53,7 +53,7 @@ fun ChefDishScreen(
   Scaffold(
     topBar = {
       AblaTopBar(
-        title = if (existing == null) "إضافة طبق جديد" else "تعديل الطبق",
+        title = if (existing == null) "إضافة طبق" else "تعديل طبق",
         onBack = onBack,
       )
     },
@@ -70,7 +70,7 @@ fun ChefDishScreen(
           value = name,
           onValueChange = { name = it },
           label = { Text("اسم الطبق") },
-          placeholder = { Text("مثال: حلة محشي ورق عنب") },
+          placeholder = { Text("مثال: محشي ورق عنب") },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
           singleLine = true,
@@ -81,7 +81,7 @@ fun ChefDishScreen(
         OutlinedTextField(
           value = description,
           onValueChange = { description = it },
-          label = { Text("وصف الطبق والمكونات") },
+          label = { Text("الوصف") },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
           minLines = 3,
@@ -92,7 +92,7 @@ fun ChefDishScreen(
         OutlinedTextField(
           value = priceText,
           onValueChange = { priceText = it.filter(Char::isDigit) },
-          label = { Text("السعر بالجنيه المصري (ج.م)") },
+          label = { Text("السعر (ج.م)") },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
@@ -104,7 +104,7 @@ fun ChefDishScreen(
         OutlinedTextField(
           value = servings,
           onValueChange = { servings = it },
-          label = { Text("الكمية (يكفي كام فرد؟)") },
+          label = { Text("الكمية") },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
           singleLine = true,
@@ -130,7 +130,7 @@ fun ChefDishScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Text("متاح للحجز النهارده؟", style = MaterialTheme.typography.titleMedium)
+          Text("متاح اليوم", style = MaterialTheme.typography.titleMedium)
           Switch(
             checked = isAvailableToday,
             onCheckedChange = { isAvailableToday = it },
@@ -159,7 +159,7 @@ fun ChefDishScreen(
           shape = RoundedCornerShape(14.dp),
         ) {
           Text(
-            text = if (existing == null) "حفظ وإضافة الطبق" else "حفظ التعديلات",
+            text = if (existing == null) "إضافة" else "حفظ",
             style = MaterialTheme.typography.titleMedium,
           )
         }
