@@ -3,13 +3,13 @@ package com.example.ablafahida.ui.screens.messages
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,82 +28,37 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.ui.components.EmojiAvatar
-import com.example.ablafahida.ui.viewmodel.MessagesViewModel
+import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
 @Composable
 fun MessagesScreen(
-  viewModel: MessagesViewModel,
+  viewModel: CustomerViewModel,
   onOpenChat: (String) -> Unit,
 ) {
-  val threads by viewModel.threads.collectAsStateWithLifecycle()
+  val threads by viewModel.chatThreads.collectAsStateWithLifecycle()
 
   Column(modifier = Modifier.fillMaxSize()) {
-    Text(
-      text = "الرسائل 💬",
-      style = MaterialTheme.typography.headlineSmall,
-      modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
-    Text(
-      text = "تواصل مباشر مع الأمهات للسؤال عن المكونات أو طلب تعديل",
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 16.dp),
-    )
+    Text("الرسائل 💬", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
 
-    Spacer(modifier = Modifier.height(8.dp))
-
-    LazyColumn(
-      contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      items(threads, key = { it.motherId }) { thread ->
-        Card(
-          modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onOpenChat(thread.motherId) },
-          shape = RoundedCornerShape(18.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    if (threads.isEmpty()) {
+      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text("لا توجد محادثات بعد", color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+    } else {
+      LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(threads, key = { it.motherId }) { thread ->
+          Card(
+            modifier = Modifier.fillMaxWidth().clickable { onOpenChat(thread.motherId) },
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           ) {
-            EmojiAvatar(emoji = thread.motherEmoji, sizeDp = 52)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = thread.motherName,
-                  style = MaterialTheme.typography.titleMedium,
-                  fontWeight = FontWeight.Bold,
-                )
-                Text(
-                  text = thread.lastTime,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-              Spacer(modifier = Modifier.height(4.dp))
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = if (thread.isMotherTyping) "تكتب الآن..." else thread.lastMessage,
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = if (thread.isMotherTyping) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                  modifier = Modifier.weight(1f),
-                )
+            Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+              EmojiAvatar(emoji = thread.motherEmoji, sizeDp = 48)
+              Spacer(Modifier.width(12.dp))
+              Column(modifier = Modifier.weight(1f)) {
+                Text(thread.motherName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(thread.lastMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
             }
           }

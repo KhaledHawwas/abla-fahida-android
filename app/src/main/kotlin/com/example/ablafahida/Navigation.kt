@@ -32,25 +32,16 @@ import com.example.ablafahida.ui.screens.basket.BasketScreen
 import com.example.ablafahida.ui.screens.chat.ChatScreen
 import com.example.ablafahida.ui.screens.chef.ChefDashboardScreen
 import com.example.ablafahida.ui.screens.chef.ChefDishScreen
-import com.example.ablafahida.ui.screens.chef.ChefRegisterScreen
 import com.example.ablafahida.ui.screens.home.HomeScreen
 import com.example.ablafahida.ui.screens.messages.MessagesScreen
 import com.example.ablafahida.ui.screens.mother.MotherDetailScreen
-import com.example.ablafahida.ui.screens.onboarding.OnboardingScreen
 import com.example.ablafahida.ui.screens.orders.OrderDetailScreen
 import com.example.ablafahida.ui.screens.orders.OrdersScreen
 import com.example.ablafahida.ui.viewmodel.AuthViewModel
-import com.example.ablafahida.ui.viewmodel.BasketViewModel
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
-import com.example.ablafahida.ui.viewmodel.HomeViewModel
-import com.example.ablafahida.ui.viewmodel.MessagesViewModel
-import com.example.ablafahida.ui.viewmodel.MotherDetailViewModel
-import com.example.ablafahida.ui.viewmodel.OrdersViewModel
+import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
-private data class BottomTab(
-  val label: String,
-  val icon: ImageVector,
-)
+private data class BottomTab(val label: String, val icon: ImageVector)
 
 private val bottomTabs = listOf(
   BottomTab("الرئيسية", Icons.Filled.Home),
@@ -59,7 +50,7 @@ private val bottomTabs = listOf(
   BottomTab("حسابي", Icons.Filled.Person),
 )
 
-/** Replaces the entire backstack without ever letting it become empty (prevents NavDisplay crash). */
+// دوال مساعدة تمنع فراغ الـ BackStack نهائياً
 private fun MutableList<NavKey>.replaceAllWith(vararg keys: NavKey) {
   if (keys.isEmpty()) return
   add(keys.first())
@@ -67,44 +58,33 @@ private fun MutableList<NavKey>.replaceAllWith(vararg keys: NavKey) {
   for (i in 1 until keys.size) add(keys[i])
 }
 
-/** Replaces the top destination atomically without emptying the backstack. */
 private fun MutableList<NavKey>.replaceTopWith(key: NavKey) {
   if (isEmpty()) add(key) else this[lastIndex] = key
 }
 
-/** Safely pops the top destination only if there is a previous entry. */
 private fun MutableList<NavKey>.popSafely() {
   if (size > 1) removeAt(lastIndex)
 }
 
 @Composable
 fun MainNavigation() {
+  // 3 ViewModels فقط للمشروع كله: Auth, Customer, Chef
   val authViewModel: AuthViewModel = viewModel()
-  val homeViewModel: HomeViewModel = viewModel()
-  val motherDetailViewModel: MotherDetailViewModel = viewModel()
-  val basketViewModel: BasketViewModel = viewModel()
-  val ordersViewModel: OrdersViewModel = viewModel()
-  val messagesViewModel: MessagesViewModel = viewModel()
+  val customerViewModel: CustomerViewModel = viewModel()
   val chefViewModel: ChefViewModel = viewModel()
 
-  val backStack = rememberNavBackStack(OnboardingKey)
+  val backStack = rememberNavBackStack(AuthKey)
 
   NavDisplay(
     backStack = backStack,
     onBack = { backStack.popSafely() },
     entryProvider = entryProvider {
-      entry<OnboardingKey> {
-        OnboardingScreen(
-          onFinish = { backStack.replaceAllWith(AuthKey) },
-        )
-      }
-
       entry<AuthKey> {
         AuthScreen(
           viewModel = authViewModel,
           onAuthenticated = { role ->
             if (role == UserRole.CHEF) {
-              backStack.replaceAllWith(MainTabsKey, ChefRegisterKey)
+              backStack.replaceAllWith(MainTabsKey, ChefDashboardKey)
             } else {
               backStack.replaceAllWith(MainTabsKey)
             }
@@ -116,38 +96,29 @@ fun MainNavigation() {
       entry<MainTabsKey> {
         MainTabsShell(
           authViewModel = authViewModel,
-          homeViewModel = homeViewModel,
-          ordersViewModel = ordersViewModel,
-          messagesViewModel = messagesViewModel,
-          chefViewModel = chefViewModel,
-          onMotherClick = { motherId -> backStack.add(MotherDetailKey(motherId)) },
+          customerViewModel = customerViewModel,
+          onMotherClick = { backStack.add(MotherDetailKey(it)) },
           onOpenBasket = { backStack.add(BasketKey) },
-          onOrderClick = { orderId -> backStack.add(OrderDetailKey(orderId)) },
-          onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
+          onOrderClick = { backStack.add(OrderDetailKey(it)) },
+          onOpenChat = { backStack.add(ChatKey(it)) },
           onOpenAuth = { backStack.add(AuthKey) },
-          onEnterChefMode = { isRegistered ->
-            if (isRegistered) {
-              backStack.add(ChefDashboardKey)
-            } else {
-              backStack.add(ChefRegisterKey)
-            }
-          },
+          onOpenChefDashboard = { backStack.add(ChefDashboardKey) },
         )
       }
 
       entry<MotherDetailKey> { key ->
         MotherDetailScreen(
           motherId = key.motherId,
-          viewModel = motherDetailViewModel,
+          viewModel = customerViewModel,
           onBack = { backStack.popSafely() },
-          onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
+          onOpenChat = { backStack.add(ChatKey(it)) },
           onOpenBasket = { backStack.add(BasketKey) },
         )
       }
 
       entry<BasketKey> {
         BasketScreen(
-          viewModel = basketViewModel,
+          viewModel = customerViewModel,
           onBack = { backStack.popSafely() },
           onOrderConfirmed = { orderId -> backStack.replaceTopWith(OrderDetailKey(orderId)) },
         )
@@ -156,25 +127,17 @@ fun MainNavigation() {
       entry<OrderDetailKey> { key ->
         OrderDetailScreen(
           orderId = key.orderId,
-          viewModel = ordersViewModel,
+          viewModel = customerViewModel,
           onBack = { backStack.popSafely() },
-          onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
+          onOpenChat = { backStack.add(ChatKey(it)) },
         )
       }
 
       entry<ChatKey> { key ->
         ChatScreen(
           motherId = key.motherId,
-          viewModel = messagesViewModel,
+          viewModel = customerViewModel,
           onBack = { backStack.popSafely() },
-        )
-      }
-
-      entry<ChefRegisterKey> {
-        ChefRegisterScreen(
-          viewModel = chefViewModel,
-          onBack = { backStack.popSafely() },
-          onRegistered = { backStack.replaceTopWith(ChefDashboardKey) },
         )
       }
 
@@ -201,16 +164,13 @@ fun MainNavigation() {
 @Composable
 private fun MainTabsShell(
   authViewModel: AuthViewModel,
-  homeViewModel: HomeViewModel,
-  ordersViewModel: OrdersViewModel,
-  messagesViewModel: MessagesViewModel,
-  chefViewModel: ChefViewModel,
+  customerViewModel: CustomerViewModel,
   onMotherClick: (String) -> Unit,
   onOpenBasket: () -> Unit,
   onOrderClick: (String) -> Unit,
   onOpenChat: (String) -> Unit,
   onOpenAuth: () -> Unit,
-  onEnterChefMode: (Boolean) -> Unit,
+  onOpenChefDashboard: () -> Unit,
 ) {
   var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -228,31 +188,12 @@ private fun MainTabsShell(
       }
     },
   ) { innerPadding ->
-    Box(
-      modifier = Modifier
-        .fillMaxSize()
-        .padding(innerPadding),
-    ) {
+    Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       when (selectedTab) {
-        0 -> HomeScreen(
-          viewModel = homeViewModel,
-          onMotherClick = onMotherClick,
-          onOpenBasket = onOpenBasket,
-        )
-        1 -> OrdersScreen(
-          viewModel = ordersViewModel,
-          onOrderClick = onOrderClick,
-        )
-        2 -> MessagesScreen(
-          viewModel = messagesViewModel,
-          onOpenChat = onOpenChat,
-        )
-        3 -> AccountScreen(
-          authViewModel = authViewModel,
-          chefViewModel = chefViewModel,
-          onOpenAuth = onOpenAuth,
-          onEnterChefMode = onEnterChefMode,
-        )
+        0 -> HomeScreen(customerViewModel, onMotherClick, onOpenBasket)
+        1 -> OrdersScreen(customerViewModel, onOrderClick)
+        2 -> MessagesScreen(customerViewModel, onOpenChat)
+        3 -> AccountScreen(authViewModel, onOpenAuth, onOpenChefDashboard)
       }
     }
   }

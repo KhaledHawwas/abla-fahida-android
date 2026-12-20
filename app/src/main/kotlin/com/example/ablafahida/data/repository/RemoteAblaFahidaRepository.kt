@@ -16,7 +16,6 @@ import com.example.ablafahida.data.local.SessionStore
 import com.example.ablafahida.data.model.BasketItem
 import com.example.ablafahida.data.model.ChatMessage
 import com.example.ablafahida.data.model.ChatThread
-import com.example.ablafahida.data.model.ChefKitchen
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
 import com.example.ablafahida.data.model.Mother
@@ -36,7 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * مستودع حقيقي يتصل بسيرفر REST API عبر Retrofit + Gson،
+ * مستودع يتصل بالباك إند الحقيقي عبر Retrofit + Gson،
  * ويحفظ التوكن والدور في DataStore عبر [SessionStore].
  */
 class RemoteAblaFahidaRepository(
@@ -64,9 +63,6 @@ class RemoteAblaFahidaRepository(
   private val _chatThreads = MutableStateFlow<List<ChatThread>>(emptyList())
   override val chatThreads: StateFlow<List<ChatThread>> = _chatThreads.asStateFlow()
 
-  private val _chefKitchen = MutableStateFlow(ChefKitchen())
-  override val chefKitchen: StateFlow<ChefKitchen> = _chefKitchen.asStateFlow()
-
   private val api: ApiService = ApiClient.create(
     baseUrl = baseUrl,
     tokenProvider = { _currentUser.value?.token },
@@ -76,19 +72,16 @@ class RemoteAblaFahidaRepository(
     scope.launch {
       sessionStore?.sessionFlow?.collect { saved ->
         _currentUser.value = saved
-        if (saved != null) {
-          refreshInitialData()
-        }
+        if (saved != null) refreshAll()
       }
     }
-    scope.launch { refreshInitialData() }
+    scope.launch { refreshAll() }
   }
 
-  private suspend fun refreshInitialData() {
+  private suspend fun refreshAll() {
     runCatching {
       val kitchens = api.getKitchens()
       _mothers.value = kitchens.map { it.toMother() }
-
       val allDishes = mutableListOf<Dish>()
       kitchens.forEach { k ->
         runCatching { api.getKitchenDishes(k.id) }.getOrNull()?.let { list ->
@@ -97,10 +90,6 @@ class RemoteAblaFahidaRepository(
       }
       _dishes.value = allDishes
     }
-    refreshOrders()
-  }
-
-  private suspend fun refreshOrders() {
     val role = _currentUser.value?.role ?: UserRole.CUSTOMER
     runCatching {
       val remoteOrders = if (role == UserRole.CHEF) api.getChefOrders() else api.getMyOrders()
@@ -109,44 +98,20 @@ class RemoteAblaFahidaRepository(
   }
 
   override suspend fun login(phone: String, password: String): Result<UserSession> = runCatching {
-    val res = api.login(LoginRequest(phone = phone.trim(), password = password))
-    val session = UserSession(
-      token = res.token,
-      userId = res.user.id,
-      name = res.user.name,
-      phone = res.user.phone,
-      role = UserRole.fromApi(res.user.role),
-    )
+    val res = api.login(LoginRequest(phone.trim(), password))
+    val session = UserSession(res.token, res.user.id, res.user.name, res.user.phone, UserRole.fromApi(res.user.role))
     _currentUser.value = session
     sessionStore?.saveSession(session)
-    refreshInitialData()
+    refreshAll()
     session
   }
 
-  override suspend fun register(
-    name: String,
-    phone: String,
-    password: String,
-    role: UserRole,
-  ): Result<UserSession> = runCatching {
-    val res = api.register(
-      RegisterRequest(
-        name = name.trim(),
-        phone = phone.trim(),
-        password = password,
-        role = role.apiValue,
-      ),
-    )
-    val session = UserSession(
-      token = res.token,
-      userId = res.user.id,
-      name = res.user.name,
-      phone = res.user.phone,
-      role = UserRole.fromApi(res.user.role),
-    )
+  override suspend fun register(name: String, phone: String, password: String, role: UserRole): Result<UserSession> = runCatching {
+    val res = api.register(RegisterRequest(name.trim(), phone.trim(), password, role.apiValue))
+    val session = UserSession(res.token, res.user.id, res.user.name, res.user.phone, UserRole.fromApi(res.user.role))
     _currentUser.value = session
     sessionStore?.saveSession(session)
-    refreshInitialData()
+    refreshAll()
     session
   }
 
@@ -167,25 +132,21 @@ class RemoteAblaFahidaRepository(
   override fun getChatThread(motherId: String): Flow<ChatThread?> =
     chatThreads.map { threads ->
       threads.find { it.motherId == motherId } ?: _mothers.value.find { it.id == motherId }?.let {
-        ChatThread(
-          motherId = it.id,
-          motherName = it.name,
-          motherEmoji = it.avatarEmoji,
-          kitchenName = it.kitchenName,
-          messages = emptyList(),
-        )
+        ChatThread(it.id, it.name, it.avatarEmoji, emptyList())
       }
     }
+
+  override fun getDishById(dishId: String): Dish? = _dishes.value.find { it.id == dishId }
 
   override fun addToBasket(dish: Dish) {
     if (!dish.isAvailableToday) return
     _basket.update { current ->
-      val filtered = if (current.isNotEmpty() && current.first().dish.motherId != dish.motherId) emptyList() else current
-      val existing = filtered.find { it.dish.id == dish.id }
+      val sameKitchen = if (current.isNotEmpty() && current.first().dish.motherId != dish.motherId) emptyList() else current
+      val existing = sameKitchen.find { it.dish.id == dish.id }
       if (existing != null) {
-        filtered.map { if (it.dish.id == dish.id) it.copy(quantity = it.quantity + 1) else it }
+        sameKitchen.map { if (it.dish.id == dish.id) it.copy(quantity = it.quantity + 1) else it }
       } else {
-        filtered + BasketItem(dish, 1)
+        sameKitchen + BasketItem(dish, 1)
       }
     }
   }
@@ -199,10 +160,6 @@ class RemoteAblaFahidaRepository(
         } else item
       }
     }
-  }
-
-  override fun clearBasket() {
-    _basket.value = emptyList()
   }
 
   override suspend fun placeOrder(pickupTimeSlot: String, note: String): Order? {
@@ -224,17 +181,6 @@ class RemoteAblaFahidaRepository(
     }.getOrNull()
   }
 
-  override fun advanceOrderStatus(orderId: String) {
-    val order = _orders.value.find { it.id == orderId } ?: return
-    val next = when (order.status) {
-      OrderStatus.PENDING -> OrderStatus.ACCEPTED
-      OrderStatus.ACCEPTED -> OrderStatus.READY
-      OrderStatus.READY -> OrderStatus.PICKED_UP
-      OrderStatus.PICKED_UP, OrderStatus.REJECTED, OrderStatus.CANCELLED -> return
-    }
-    setOrderStatus(orderId, next)
-  }
-
   override fun setOrderStatus(orderId: String, status: OrderStatus) {
     scope.launch {
       runCatching {
@@ -248,24 +194,10 @@ class RemoteAblaFahidaRepository(
     val mother = _mothers.value.find { it.id == motherId } ?: return
     runCatching {
       val msgs = api.getChatMessages(motherId).map {
-        ChatMessage(
-          id = it.id,
-          text = it.text,
-          isFromCustomer = it.isFromCustomer,
-          timeLabel = it.createdAt ?: "الآن",
-        )
+        ChatMessage(it.id, it.text, it.isFromCustomer, it.createdAt ?: "الآن")
       }
-      val thread = ChatThread(
-        motherId = mother.id,
-        motherName = mother.name,
-        motherEmoji = mother.avatarEmoji,
-        kitchenName = mother.kitchenName,
-        messages = msgs,
-      )
-      _chatThreads.update { list ->
-        val others = list.filterNot { it.motherId == motherId }
-        listOf(thread) + others
-      }
+      val thread = ChatThread(mother.id, mother.name, mother.avatarEmoji, msgs)
+      _chatThreads.update { list -> listOf(thread) + list.filterNot { it.motherId == motherId } }
     }
   }
 
@@ -273,27 +205,9 @@ class RemoteAblaFahidaRepository(
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return
     runCatching {
-      api.sendMessage(SendMessageRequest(kitchenId = motherId, text = trimmed))
+      api.sendMessage(SendMessageRequest(motherId, trimmed))
       refreshChat(motherId)
     }
-  }
-
-  override fun registerChefKitchen(
-    motherName: String,
-    kitchenName: String,
-    area: String,
-    phone: String,
-    story: String,
-  ) {
-    _chefKitchen.value = ChefKitchen(
-      isRegistered = true,
-      motherId = _currentUser.value?.userId ?: "chef_me",
-      motherName = motherName.trim(),
-      kitchenName = kitchenName.trim(),
-      area = area.trim(),
-      phone = phone.trim(),
-      story = story.trim(),
-    )
   }
 
   override fun saveChefDish(
@@ -307,40 +221,17 @@ class RemoteAblaFahidaRepository(
     isAvailableToday: Boolean,
   ) {
     scope.launch {
-      val req = CreateDishRequest(
-        name = name.trim(),
-        description = description.trim(),
-        price = priceEgp,
-        category = category.name,
-        servings = servings.trim(),
-        isAvailableToday = isAvailableToday,
-      )
+      val req = CreateDishRequest(name.trim(), description.trim(), priceEgp, null, category.name, servings.trim(), isAvailableToday)
       runCatching {
-        val saved = if (existingDishId != null) {
-          api.updateDish(existingDishId, req).toDish()
-        } else {
-          api.createDish(req).toDish()
-        }
-        _dishes.update { list ->
-          val others = list.filterNot { it.id == saved.id }
-          listOf(saved) + others
-        }
+        val saved = if (existingDishId != null) api.updateDish(existingDishId, req).toDish() else api.createDish(req).toDish()
+        _dishes.update { list -> listOf(saved) + list.filterNot { it.id == saved.id } }
       }
     }
   }
 
   override fun toggleDishAvailability(dishId: String) {
     val dish = _dishes.value.find { it.id == dishId } ?: return
-    saveChefDish(
-      existingDishId = dish.id,
-      name = dish.name,
-      description = dish.description,
-      priceEgp = dish.priceEgp,
-      emoji = dish.emoji,
-      category = dish.category,
-      servings = dish.servings,
-      isAvailableToday = !dish.isAvailableToday,
-    )
+    saveChefDish(dish.id, dish.name, dish.description, dish.priceEgp, dish.emoji, dish.category, dish.servings, !dish.isAvailableToday)
   }
 
   override fun deleteChefDish(dishId: String) {
@@ -351,13 +242,9 @@ class RemoteAblaFahidaRepository(
       }
     }
   }
-
-  override fun getDishById(dishId: String): Dish? = _dishes.value.find { it.id == dishId }
 }
 
-// --- DTO to Domain Mappers ---
-
-private fun KitchenDto.toMother(): Mother = Mother(
+private fun KitchenDto.toMother() = Mother(
   id = id,
   name = name,
   kitchenName = kitchenName ?: name,
@@ -365,15 +252,10 @@ private fun KitchenDto.toMother(): Mother = Mother(
   distanceKm = distanceKm ?: 1.5,
   avatarEmoji = "👩‍🍳",
   story = story ?: "أكل بيتي طازة يوم بيوم.",
-  quote = quote ?: "أكل البيت معمول بحب ونضافة.",
   rating = rating ?: 4.9,
-  ordersCompleted = ordersCompleted ?: 10,
-  responseTimeLabel = "ترد سريعاً",
-  specialties = listOf("أكل بيتي"),
-  reviews = emptyList(),
 )
 
-private fun DishDto.toDish(): Dish = Dish(
+private fun DishDto.toDish() = Dish(
   id = id,
   motherId = kitchenId,
   name = name,
@@ -383,28 +265,17 @@ private fun DishDto.toDish(): Dish = Dish(
   category = runCatching { FoodCategory.valueOf(category ?: "TAGINES") }.getOrDefault(FoodCategory.TAGINES),
   servings = servings ?: "يكفي فردين",
   isAvailableToday = isAvailableToday,
-  isPopular = isPopular,
 )
 
-private fun OrderDto.toOrder(): Order = Order(
+private fun OrderDto.toOrder() = Order(
   id = id,
   pickupCode = pickupCode,
   motherId = kitchenId,
   motherName = kitchenName ?: "مطبخ",
-  motherEmoji = "👩‍🍳",
   area = area ?: "القاهرة",
   items = items.map {
     BasketItem(
-      dish = Dish(
-        id = it.dishId,
-        motherId = kitchenId,
-        name = it.dishName,
-        description = "",
-        priceEgp = it.price,
-        emoji = "🍲",
-        category = FoodCategory.TAGINES,
-        servings = "",
-      ),
+      dish = Dish(it.dishId, kitchenId, it.dishName, "", it.price, "🍲", FoodCategory.TAGINES, ""),
       quantity = it.quantity,
     )
   },
@@ -412,5 +283,4 @@ private fun OrderDto.toOrder(): Order = Order(
   pickupTimeSlot = pickupTime,
   note = note.orEmpty(),
   status = OrderStatus.fromApi(status),
-  createdAtLabel = createdAt ?: "الآن",
 )

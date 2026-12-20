@@ -1,9 +1,7 @@
 package com.example.ablafahida.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -33,56 +31,21 @@ import com.example.ablafahida.data.model.OrderStatus
 fun AblaTopBar(
   title: String,
   onBack: (() -> Unit)? = null,
-  actions: @Composable () -> Unit = {},
 ) {
   CenterAlignedTopAppBar(
-    title = {
-      Text(
-        text = title,
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-      )
-    },
+    title = { Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
     navigationIcon = {
       if (onBack != null) {
         IconButton(onClick = onBack) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "رجوع",
-          )
+          Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
         }
       }
     },
-    actions = { actions() },
     colors = TopAppBarDefaults.topAppBarColors(
       containerColor = MaterialTheme.colorScheme.background,
       titleContentColor = MaterialTheme.colorScheme.onBackground,
     ),
   )
-}
-
-@Composable
-fun ImpactBannerChip(
-  text: String = "85% من كل طلب يروح مباشرة للأم 💚",
-  modifier: Modifier = Modifier,
-) {
-  Surface(
-    modifier = modifier,
-    shape = RoundedCornerShape(12.dp),
-    color = MaterialTheme.colorScheme.secondaryContainer,
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Center,
-    ) {
-      Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-      )
-    }
-  }
 }
 
 @Composable
@@ -94,11 +57,7 @@ fun OrderStatusChip(status: OrderStatus) {
     OrderStatus.PICKED_UP -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     OrderStatus.REJECTED, OrderStatus.CANCELLED -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.error
   }
-
-  Surface(
-    shape = RoundedCornerShape(50),
-    color = bg,
-  ) {
+  Surface(shape = RoundedCornerShape(50), color = bg) {
     Text(
       text = status.label,
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -111,7 +70,7 @@ fun OrderStatusChip(status: OrderStatus) {
 @Composable
 fun EmojiAvatar(
   emoji: String,
-  sizeDp: Int = 54,
+  sizeDp: Int = 52,
   backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
 ) {
   Box(
@@ -121,9 +80,6 @@ fun EmojiAvatar(
       .background(backgroundColor),
     contentAlignment = Alignment.Center,
   ) {
-    Text(
-      text = emoji,
-      fontSize = (sizeDp * 0.48f).sp,
-    )
+    Text(text = emoji, fontSize = (sizeDp * 0.48f).sp)
   }
 }

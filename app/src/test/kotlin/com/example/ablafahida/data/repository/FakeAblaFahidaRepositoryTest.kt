@@ -11,7 +11,7 @@ import org.junit.Test
 class FakeAblaFahidaRepositoryTest {
 
   @Test
-  fun placeOrder_calculates85PercentMotherShare_andClearsBasket() = runTest {
+  fun placeOrder_andUpdateStatus_worksCorrectly() = runTest {
     val repo = FakeAblaFahidaRepository()
     val dish = repo.dishes.value.first { it.isAvailableToday }
 
@@ -23,29 +23,18 @@ class FakeAblaFahidaRepositoryTest {
     assertNotNull(order)
     order!!
 
-    val expectedTotal = dish.priceEgp * 2
-    assertEquals(expectedTotal, order.totalEgp)
-    assertEquals((expectedTotal * 85) / 100, order.motherShareEgp)
+    assertEquals(dish.priceEgp * 2, order.totalEgp)
     assertEquals(OrderStatus.PENDING, order.status)
     assertTrue(repo.basket.value.isEmpty())
 
-    repo.advanceOrderStatus(order.id)
+    repo.setOrderStatus(order.id, OrderStatus.ACCEPTED)
     val updated = repo.orders.value.first { it.id == order.id }
     assertEquals(OrderStatus.ACCEPTED, updated.status)
   }
 
   @Test
-  fun chefFlow_registersKitchen_andManagesDishAvailability() {
+  fun chefFlow_addsAndTogglesDishAvailability() {
     val repo = FakeAblaFahidaRepository()
-
-    repo.registerChefKitchen(
-      motherName = "أم عمر",
-      kitchenName = "مطبخ أم عمر",
-      area = "المعادي",
-      phone = "01000000000",
-      story = "أكل بيتي أصيل",
-    )
-    assertTrue(repo.chefKitchen.value.isRegistered)
 
     repo.saveChefDish(
       existingDishId = null,
@@ -58,11 +47,10 @@ class FakeAblaFahidaRepositoryTest {
       isAvailableToday = true,
     )
 
-    val addedDish = repo.dishes.value.first { it.motherId == repo.chefKitchen.value.motherId }
-    assertTrue(addedDish.isAvailableToday)
+    val added = repo.dishes.value.first { it.name == "محشي مشكل" }
+    assertTrue(added.isAvailableToday)
 
-    repo.toggleDishAvailability(addedDish.id)
-    val toggled = repo.getDishById(addedDish.id)
-    assertEquals(false, toggled?.isAvailableToday)
+    repo.toggleDishAvailability(added.id)
+    assertEquals(false, repo.getDishById(added.id)?.isAvailableToday)
   }
 }

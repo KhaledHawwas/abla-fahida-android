@@ -1,5 +1,6 @@
 package com.example.ablafahida.data.model
 
+// نوع المستخدم: عميل أو أم شيف
 enum class UserRole(val apiValue: String, val arabicLabel: String) {
   CUSTOMER("customer", "عميل"),
   CHEF("chef", "أم شيف");
@@ -10,6 +11,7 @@ enum class UserRole(val apiValue: String, val arabicLabel: String) {
   }
 }
 
+// بيانات الجلسة المحفوظة في DataStore بعد تسجيل الدخول
 data class UserSession(
   val token: String,
   val userId: String,
@@ -18,6 +20,7 @@ data class UserSession(
   val role: UserRole,
 )
 
+// تصنيفات الأكل
 enum class FoodCategory(val label: String, val emoji: String) {
   ALL("الكل", "🍽️"),
   MAHSHI("محاشي", "🫑"),
@@ -28,6 +31,7 @@ enum class FoodCategory(val label: String, val emoji: String) {
   DESSERTS("حلويات", "🍮"),
 }
 
+// نموذج الطبق
 data class Dish(
   val id: String,
   val motherId: String,
@@ -37,19 +41,10 @@ data class Dish(
   val emoji: String,
   val category: FoodCategory,
   val servings: String,
-  val prepTimeMinutes: Int = 120,
   val isAvailableToday: Boolean = true,
-  val isPopular: Boolean = false,
 )
 
-data class Review(
-  val id: String,
-  val authorName: String,
-  val rating: Int,
-  val comment: String,
-  val dateLabel: String,
-)
-
+// نموذج المطبخ (الأم الشيف)
 data class Mother(
   val id: String,
   val name: String,
@@ -58,15 +53,10 @@ data class Mother(
   val distanceKm: Double,
   val avatarEmoji: String,
   val story: String,
-  val quote: String,
   val rating: Double,
-  val ordersCompleted: Int,
-  val responseTimeLabel: String,
-  val isVerified: Boolean = true,
-  val specialties: List<String>,
-  val reviews: List<Review>,
 )
 
+// عنصر داخل سلة المشتريات
 data class BasketItem(
   val dish: Dish,
   val quantity: Int,
@@ -74,18 +64,14 @@ data class BasketItem(
   val lineTotalEgp: Int get() = dish.priceEgp * quantity
 }
 
-enum class OrderStatus(
-  val apiValue: String,
-  val label: String,
-  val description: String,
-  val stepIndex: Int,
-) {
-  PENDING("pending", "في انتظار القبول", "تم إرسال الطلب وفي انتظار موافقة الأم", 0),
-  ACCEPTED("accepted", "تم القبول وجاري التحضير", "الأم قبلت طلبك والأكل بيتطبخ دلوقتي بحب", 1),
-  READY("ready", "جاهز للاستلام", "الطلب متغلف وسخن، ورّي الأم كود الاستلام", 2),
-  PICKED_UP("picked_up", "تم الاستلام", "ألف هنا وشفا! دعمت أم مصرية النهارده", 3),
-  REJECTED("rejected", "مرفوض", "نعتذر، المطبخ لم يتمكن من قبول هذا الطلب", -1),
-  CANCELLED("cancelled", "ملغي", "تم إلغاء الطلب", -1);
+// حالات الطلب المطابقة للباك إند: pending -> accepted -> ready -> picked_up
+enum class OrderStatus(val apiValue: String, val label: String, val stepIndex: Int) {
+  PENDING("pending", "في انتظار القبول", 0),
+  ACCEPTED("accepted", "تم القبول وجاري التحضير", 1),
+  READY("ready", "جاهز للاستلام", 2),
+  PICKED_UP("picked_up", "تم الاستلام", 3),
+  REJECTED("rejected", "مرفوض", -1),
+  CANCELLED("cancelled", "ملغي", -1);
 
   companion object {
     fun fromApi(value: String?): OrderStatus =
@@ -95,26 +81,24 @@ enum class OrderStatus(
   }
 }
 
+// نموذج الطلب
 data class Order(
   val id: String,
   val pickupCode: String,
   val motherId: String,
   val motherName: String,
-  val motherEmoji: String,
   val area: String,
   val items: List<BasketItem>,
   val totalEgp: Int,
   val pickupTimeSlot: String,
   val note: String,
   val status: OrderStatus,
-  val createdAtLabel: String,
 ) {
-  val motherShareEgp: Int get() = (totalEgp * 85) / 100
-  val platformShareEgp: Int get() = totalEgp - motherShareEgp
   val isActive: Boolean
     get() = status == OrderStatus.PENDING || status == OrderStatus.ACCEPTED || status == OrderStatus.READY
 }
 
+// رسالة محادثة
 data class ChatMessage(
   val id: String,
   val text: String,
@@ -122,25 +106,12 @@ data class ChatMessage(
   val timeLabel: String,
 )
 
+// محادثة مع مطبخ معين
 data class ChatThread(
   val motherId: String,
   val motherName: String,
   val motherEmoji: String,
-  val kitchenName: String,
   val messages: List<ChatMessage>,
-  val isMotherTyping: Boolean = false,
 ) {
   val lastMessage: String get() = messages.lastOrNull()?.text.orEmpty()
-  val lastTime: String get() = messages.lastOrNull()?.timeLabel.orEmpty()
 }
-
-data class ChefKitchen(
-  val isRegistered: Boolean = false,
-  val motherId: String = "chef_me",
-  val motherName: String = "",
-  val kitchenName: String = "",
-  val area: String = "",
-  val phone: String = "",
-  val story: String = "",
-  val avatarEmoji: String = "👩‍🍳",
-)

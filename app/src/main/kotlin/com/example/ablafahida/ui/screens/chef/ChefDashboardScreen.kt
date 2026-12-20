@@ -1,6 +1,5 @@
 package com.example.ablafahida.ui.screens.chef
 
-import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,150 +50,66 @@ fun ChefDashboardScreen(
   onEditDish: (String) -> Unit,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val animatedEarnings by animateIntAsState(state.totalEarningsEgp, label = "chef_earnings")
 
   Scaffold(
-    topBar = {
-      AblaTopBar(
-        title = state.kitchen.kitchenName.ifBlank { "لوحة الأم الشيف 👩‍🍳" },
-        onBack = onBack,
-      )
-    },
+    topBar = { AblaTopBar(title = "لوحة الأم الشيف 👩‍🍳", onBack = onBack) },
     floatingActionButton = {
       ExtendedFloatingActionButton(
         onClick = onAddDish,
         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
         text = { Text("إضافة طبق") },
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
       )
     },
   ) { innerPadding ->
     LazyColumn(
-      modifier = Modifier
-        .fillMaxSize()
-        .padding(innerPadding),
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      modifier = Modifier.fillMaxSize().padding(innerPadding),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 90.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Earnings card
+      // أرباح اليوم
       item {
         Surface(
           modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(22.dp),
+          shape = RoundedCornerShape(18.dp),
           color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
-          Column(modifier = Modifier.padding(20.dp)) {
-            Text(
-              text = "أرباحك الصافية (85%) 💚",
-              style = MaterialTheme.typography.titleMedium,
-              color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-              text = "$animatedEarnings ج.م",
-              style = MaterialTheme.typography.displaySmall,
-              fontWeight = FontWeight.ExtraBold,
-              color = MaterialTheme.colorScheme.secondary,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-              text = "${state.incomingOrders.size} طلبات واردة • ${state.availableDishesCount} أطباق متاحة اليوم",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+          Column(modifier = Modifier.padding(18.dp)) {
+            Text("إجمالي الطلبات اليوم", style = MaterialTheme.typography.titleSmall)
+            Text("${state.totalEarningsEgp} ج.م", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.secondary)
           }
         }
       }
 
-      // Incoming orders
-      item {
-        Text(
-          text = "الطلبات الواردة 📦",
-          style = MaterialTheme.typography.titleLarge,
-        )
-      }
+      // الطلبات الواردة
+      item { Text("الطلبات الواردة 📦", style = MaterialTheme.typography.titleLarge) }
 
-      if (state.incomingOrders.isEmpty()) {
-        item {
-          Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-          ) {
-            Text(
-              text = "مفيش طلبات واردة حالياً. أضيفي أطباقك المتاحة اليوم عشان تبدأي تستقبلي طلبات!",
-              modifier = Modifier.padding(16.dp),
-              style = MaterialTheme.typography.bodyMedium,
-            )
-          }
-        }
-      } else {
-        items(state.incomingOrders, key = { it.id }) { order ->
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-          ) {
-            Column(
-              modifier = Modifier.padding(14.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = "كود ${order.pickupCode} • ${order.pickupTimeSlot}",
-                  style = MaterialTheme.typography.titleSmall,
-                  fontWeight = FontWeight.Bold,
-                )
-                OrderStatusChip(order.status)
-              }
-              Text(
-                text = order.items.joinToString(" • ") { "${it.quantity}× ${it.dish.name}" },
-                style = MaterialTheme.typography.bodyMedium,
-              )
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = "صافي ربحك: ${order.motherShareEgp} ج.م",
-                  style = MaterialTheme.typography.labelLarge,
-                  color = MaterialTheme.colorScheme.secondary,
-                )
-              }
-              if (order.isActive) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                  when (order.status) {
-                    OrderStatus.PENDING -> {
-                      FilledTonalButton(
-                        onClick = { viewModel.setOrderStatus(order.id, OrderStatus.ACCEPTED) },
-                        modifier = Modifier.weight(1f),
-                      ) { Text("قبول ✅") }
-                      OutlinedButton(
-                        onClick = { viewModel.setOrderStatus(order.id, OrderStatus.REJECTED) },
-                        modifier = Modifier.weight(1f),
-                      ) { Text("رفض ❌") }
-                    }
-                    OrderStatus.ACCEPTED -> {
-                      FilledTonalButton(
-                        onClick = { viewModel.setOrderStatus(order.id, OrderStatus.READY) },
-                        modifier = Modifier.fillMaxWidth(),
-                      ) { Text("الأكل جاهز للاستلام 🍲") }
-                    }
-                    OrderStatus.READY -> {
-                      FilledTonalButton(
-                        onClick = { viewModel.setOrderStatus(order.id, OrderStatus.PICKED_UP) },
-                        modifier = Modifier.fillMaxWidth(),
-                      ) { Text("تم الاستلام 🎉") }
-                    }
-                    else -> Unit
+      items(state.incomingOrders, key = { it.id }) { order ->
+        Card(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(14.dp),
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+              Text("كود ${order.pickupCode} • ${order.totalEgp} ج.م", fontWeight = FontWeight.Bold)
+              OrderStatusChip(order.status)
+            }
+            Text(order.items.joinToString(" • ") { "${it.quantity}× ${it.dish.name}" })
+            if (order.isActive) {
+              Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (order.status) {
+                  OrderStatus.PENDING -> {
+                    FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.ACCEPTED) }, modifier = Modifier.weight(1f)) { Text("قبول") }
+                    OutlinedButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.REJECTED) }, modifier = Modifier.weight(1f)) { Text("رفض") }
                   }
+                  OrderStatus.ACCEPTED -> {
+                    FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.READY) }, modifier = Modifier.fillMaxWidth()) { Text("جاهز للاستلام") }
+                  }
+                  OrderStatus.READY -> {
+                    FilledTonalButton(onClick = { viewModel.setOrderStatus(order.id, OrderStatus.PICKED_UP) }, modifier = Modifier.fillMaxWidth()) { Text("تم الاستلام") }
+                  }
+                  else -> Unit
                 }
               }
             }
@@ -203,79 +117,30 @@ fun ChefDashboardScreen(
         }
       }
 
-      // Dishes management
-      item {
-        Text(
-          text = "إدارة أكلات مطبخي 🍲",
-          style = MaterialTheme.typography.titleLarge,
-        )
-      }
+      // إدارة الأطباق
+      item { Text("أطباقي 🍲", style = MaterialTheme.typography.titleLarge) }
 
-      if (state.myDishes.isEmpty()) {
-        item {
-          Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-          ) {
-            Text(
-              text = "لسه مضفتيش أطباق. اضغطي على زر (إضافة طبق) تحت لإضافة أول أكلة في مطبخك!",
-              modifier = Modifier.padding(16.dp),
-              style = MaterialTheme.typography.bodyMedium,
-            )
-          }
-        }
-      } else {
-        items(state.myDishes, key = { it.id }) { dish ->
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-          ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(dish.emoji, fontSize = 32.sp)
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(
-                    text = dish.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                  )
-                  Text(
-                    text = "${dish.priceEgp} ج.م • ${dish.servings}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                  )
-                }
-                IconButton(onClick = { onEditDish(dish.id) }) {
-                  Icon(Icons.Filled.Edit, contentDescription = "تعديل")
-                }
-                IconButton(onClick = { viewModel.deleteDish(dish.id) }) {
-                  Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = "حذف",
-                    tint = MaterialTheme.colorScheme.error,
-                  )
-                }
+      items(state.myDishes, key = { it.id }) { dish ->
+        Card(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(14.dp),
+          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+          Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Text(dish.emoji, fontSize = 30.sp)
+              Spacer(Modifier.width(10.dp))
+              Column(modifier = Modifier.weight(1f)) {
+                Text(dish.name, fontWeight = FontWeight.Bold)
+                Text("${dish.priceEgp} ج.م", color = MaterialTheme.colorScheme.primary)
               }
-              Spacer(modifier = Modifier.height(8.dp))
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = if (dish.isAvailableToday) "متاح للحجز النهارده ✅" else "غير متاح اليوم",
-                  style = MaterialTheme.typography.labelLarge,
-                  color = if (dish.isAvailableToday) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Switch(
-                  checked = dish.isAvailableToday,
-                  onCheckedChange = { viewModel.toggleAvailability(dish.id) },
-                )
-              }
+              IconButton(onClick = { onEditDish(dish.id) }) { Icon(Icons.Filled.Edit, contentDescription = "تعديل") }
+              IconButton(onClick = { viewModel.deleteDish(dish.id) }) { Icon(Icons.Filled.Delete, contentDescription = "حذف", tint = MaterialTheme.colorScheme.error) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+              Text(if (dish.isAvailableToday) "متاح اليوم" else "غير متاح اليوم", style = MaterialTheme.typography.labelLarge)
+              Switch(checked = dish.isAvailableToday, onCheckedChange = { viewModel.toggleAvailability(dish.id) })
             }
           }
         }

@@ -4,11 +4,6 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-// Automatically activate Google Services once app/google-services.json is added from Firebase Console
-if (file("google-services.json").exists()) {
-  apply(plugin = "com.google.gms.google-services")
-}
-
 android {
   namespace = "com.example.ablafahida"
   compileSdk = 36
@@ -97,12 +92,6 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-
-  // Firebase (Firestore + Auth)
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.firebase.firestore)
-  implementation(libs.firebase.auth)
-  implementation(libs.kotlinx.coroutines.play.services)
 
   // REST API (Retrofit + Gson + OkHttp), DataStore, Coil
   implementation(libs.retrofit)
