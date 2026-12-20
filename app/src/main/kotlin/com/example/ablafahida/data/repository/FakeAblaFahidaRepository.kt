@@ -43,6 +43,13 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
   private val _chatThreads = MutableStateFlow(MockData.initialChatThreads)
   override val chatThreads: StateFlow<List<ChatThread>> = _chatThreads.asStateFlow()
 
+  private val _errorMessage = MutableStateFlow<String?>(null)
+  override val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+  override fun clearError() {
+    _errorMessage.value = null
+  }
+
   // في الوضع التجريبي نربط الشيف بأول مطبخ (m1) لعرض أطباق وطلبات جاهزة
   private val demoChefMotherId = "m1"
 

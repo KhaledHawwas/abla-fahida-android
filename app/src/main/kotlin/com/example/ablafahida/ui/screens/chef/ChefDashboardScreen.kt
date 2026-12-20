@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.OrderStatus
 import com.example.ablafahida.ui.components.AblaTopBar
+import com.example.ablafahida.ui.components.ErrorBanner
 import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.components.OrderStatusChip
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
@@ -55,6 +56,7 @@ fun ChefDashboardScreen(
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+  val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
   Scaffold(
     topBar = { AblaTopBar(title = "لوحة الشيف", onBack = onBack) },
@@ -76,6 +78,10 @@ fun ChefDashboardScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 90.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
       ) {
+      item {
+        ErrorBanner(message = errorMessage, onDismiss = viewModel::clearError)
+      }
+
       // أرباح اليوم
       item {
         Surface(

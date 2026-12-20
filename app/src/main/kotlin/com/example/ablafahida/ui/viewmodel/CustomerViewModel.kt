@@ -114,6 +114,9 @@ class CustomerViewModel(
   val orders: StateFlow<List<Order>> = repository.orders
   val chatThreads: StateFlow<List<ChatThread>> = repository.chatThreads
   val basket: StateFlow<List<BasketItem>> = repository.basket
+  val errorMessage: StateFlow<String?> = repository.errorMessage
+
+  fun clearError() = repository.clearError()
 
   fun onSearchChange(q: String) { searchQuery.value = q }
   fun onCategoryChange(cat: FoodCategory) { selectedCategory.value = cat }

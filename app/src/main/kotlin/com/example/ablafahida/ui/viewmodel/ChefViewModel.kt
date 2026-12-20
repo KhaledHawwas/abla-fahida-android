@@ -46,6 +46,10 @@ class ChefViewModel(
   private val _isRefreshing = MutableStateFlow(false)
   val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
+  val errorMessage: StateFlow<String?> = repository.errorMessage
+
+  fun clearError() = repository.clearError()
+
   fun refresh() {
     if (_isRefreshing.value) return
     viewModelScope.launch {

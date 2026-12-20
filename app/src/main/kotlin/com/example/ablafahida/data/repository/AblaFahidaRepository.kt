@@ -23,6 +23,9 @@ interface AblaFahidaRepository {
   val basket: StateFlow<List<BasketItem>>
   val orders: StateFlow<List<Order>>
   val chatThreads: StateFlow<List<ChatThread>>
+  val errorMessage: StateFlow<String?>
+
+  fun clearError()
 
   // Refresh
   suspend fun refreshAll() {}

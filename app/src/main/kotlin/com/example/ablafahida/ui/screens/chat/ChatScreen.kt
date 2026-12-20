@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.ui.components.AblaTopBar
+import com.example.ablafahida.ui.components.ErrorBanner
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 import kotlinx.coroutines.delay
 
@@ -46,6 +47,7 @@ fun ChatScreen(
 ) {
   val thread by remember(motherId) { viewModel.observeChat(motherId) }
     .collectAsStateWithLifecycle(initialValue = null)
+  val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
   var draft by remember { mutableStateOf("") }
 
   // تحديث الرسائل تلقائياً كل 5 ثوانٍ عند الاتصال بالسيرفر
@@ -62,6 +64,11 @@ fun ChatScreen(
     Column(
       modifier = Modifier.fillMaxSize().padding(innerPadding).imePadding(),
     ) {
+      ErrorBanner(
+        message = errorMessage,
+        onDismiss = viewModel::clearError,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      )
       LazyColumn(
         modifier = Modifier.weight(1f).fillMaxWidth(),
         contentPadding = PaddingValues(16.dp),

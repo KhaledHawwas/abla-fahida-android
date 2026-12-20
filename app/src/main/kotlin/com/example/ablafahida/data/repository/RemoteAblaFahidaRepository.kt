@@ -1,6 +1,7 @@
 package com.example.ablafahida.data.repository
 
 import com.example.ablafahida.data.api.ApiClient
+import com.example.ablafahida.data.api.ApiErrorParser
 import com.example.ablafahida.data.api.ApiService
 import com.example.ablafahida.data.api.CreateConversationRequestDto
 import com.example.ablafahida.data.api.CreateDishRequestDto
@@ -68,6 +69,13 @@ class RemoteAblaFahidaRepository(
   private val _chatThreads = MutableStateFlow<List<ChatThread>>(emptyList())
   override val chatThreads: StateFlow<List<ChatThread>> = _chatThreads.asStateFlow()
 
+  private val _errorMessage = MutableStateFlow<String?>(null)
+  override val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+  override fun clearError() {
+    _errorMessage.value = null
+  }
+
   // خريطة تربط kitchenId بـ conversationId في الباك إند
   private val conversationIdByKitchen = mutableMapOf<Int, Int>()
 
@@ -126,42 +134,52 @@ class RemoteAblaFahidaRepository(
     }
   }
 
-  override suspend fun login(phone: String, password: String): Result<UserSession> = runCatching {
-    val res = api.login(LoginRequestDto(phone.trim(), password))
-    val data = res.data ?: error(res.message ?: "فشل تسجيل الدخول")
-    val session = UserSession(
-      token = data.token,
-      userId = data.user.id,
-      name = data.user.name,
-      phone = data.user.phone,
-      role = UserRole.fromApi(data.user.role),
-    )
-    _currentUser.value = session
-    sessionStore?.saveSession(session)
-    refreshAll()
-    session
-  }
+  override suspend fun login(phone: String, password: String): Result<UserSession> =
+    try {
+      val res = api.login(LoginRequestDto(phone.trim(), password))
+      val data = res.data ?: throw IllegalStateException(res.message ?: "فشل تسجيل الدخول")
+      val session = UserSession(
+        token = data.token,
+        userId = data.user.id,
+        name = data.user.name,
+        phone = data.user.phone,
+        role = UserRole.fromApi(data.user.role),
+      )
+      _currentUser.value = session
+      sessionStore?.saveSession(session)
+      refreshAll()
+      Result.success(session)
+    } catch (e: Throwable) {
+      val msg = ApiErrorParser.parse(e)
+      _errorMessage.value = msg
+      Result.failure(Exception(msg))
+    }
 
   override suspend fun register(
     name: String,
     phone: String,
     password: String,
     role: UserRole,
-  ): Result<UserSession> = runCatching {
-    val res = api.register(RegisterRequestDto(name.trim(), phone.trim(), password, role.apiValue))
-    val data = res.data ?: error(res.message ?: "فشل إنشاء الحساب")
-    val session = UserSession(
-      token = data.token,
-      userId = data.user.id,
-      name = data.user.name,
-      phone = data.user.phone,
-      role = UserRole.fromApi(data.user.role),
-    )
-    _currentUser.value = session
-    sessionStore?.saveSession(session)
-    refreshAll()
-    session
-  }
+  ): Result<UserSession> =
+    try {
+      val res = api.register(RegisterRequestDto(name.trim(), phone.trim(), password, role.apiValue))
+      val data = res.data ?: throw IllegalStateException(res.message ?: "فشل إنشاء الحساب")
+      val session = UserSession(
+        token = data.token,
+        userId = data.user.id,
+        name = data.user.name,
+        phone = data.user.phone,
+        role = UserRole.fromApi(data.user.role),
+      )
+      _currentUser.value = session
+      sessionStore?.saveSession(session)
+      refreshAll()
+      Result.success(session)
+    } catch (e: Throwable) {
+      val msg = ApiErrorParser.parse(e)
+      _errorMessage.value = msg
+      Result.failure(Exception(msg))
+    }
 
   override suspend fun logout() {
     _currentUser.value = null
@@ -219,7 +237,7 @@ class RemoteAblaFahidaRepository(
     // أقرب موعد استلام بعد ساعتين و 5 دقائق لتفادي فرق الثواني مع شرط السيرفر (>= ساعتين)
     val pickupUtc = formatUtcAfterMinutes(125)
 
-    return runCatching {
+    return try {
       val res = api.createOrder(
         CreateOrderRequestDto(
           kitchenId = kitchenId,
@@ -231,22 +249,33 @@ class RemoteAblaFahidaRepository(
           notes = note.trim().ifBlank { pickupTimeSlot },
         ),
       )
-      val created = res.data?.toOrder() ?: return null
+      val created = res.data?.toOrder() ?: run {
+        _errorMessage.value = res.message ?: "تعذّر إنشاء الطلب"
+        return null
+      }
+      _errorMessage.value = null
       _orders.update { listOf(created) + it }
       _basket.value = emptyList()
       created
-    }.getOrNull()
+    } catch (e: Throwable) {
+      _errorMessage.value = ApiErrorParser.parse(e)
+      null
+    }
   }
 
   override fun setOrderStatus(orderId: String, status: OrderStatus) {
     val idInt = orderId.toIntOrNull() ?: return
     scope.launch {
-      runCatching {
-        val updated = api.updateOrderStatus(
-          idInt,
-          UpdateOrderStatusRequestDto(status = status.apiValue),
-        ).data?.toOrder() ?: return@runCatching
+      try {
+        val res = api.updateOrderStatus(idInt, UpdateOrderStatusRequestDto(status = status.apiValue))
+        val updated = res.data?.toOrder() ?: run {
+          _errorMessage.value = res.message ?: "تعذّر تحديث حالة الطلب"
+          return@launch
+        }
+        _errorMessage.value = null
         _orders.update { list -> list.map { if (it.id == orderId) updated else it } }
+      } catch (e: Throwable) {
+        _errorMessage.value = ApiErrorParser.parse(e)
       }
     }
   }
@@ -295,9 +324,12 @@ class RemoteAblaFahidaRepository(
     val kitchenId = motherId.toIntOrNull() ?: return
     val convId = getOrCreateConversationId(kitchenId) ?: return
 
-    runCatching {
+    try {
       api.sendMessage(convId, SendMessageRequestDto(body = trimmed))
+      _errorMessage.value = null
       refreshChat(motherId)
+    } catch (e: Throwable) {
+      _errorMessage.value = ApiErrorParser.parse(e)
     }
   }
 
@@ -318,14 +350,17 @@ class RemoteAblaFahidaRepository(
         imageUrl = null,
         isAvailableToday = isAvailableToday,
       )
-      runCatching {
+      try {
         val existingId = existingDishId?.toIntOrNull()
-        val saved = if (existingId != null) {
-          api.updateDish(existingId, req).data?.toDish()
-        } else {
-          api.createDish(req).data?.toDish()
-        } ?: return@runCatching
+        val res = if (existingId != null) api.updateDish(existingId, req) else api.createDish(req)
+        val saved = res.data?.toDish() ?: run {
+          _errorMessage.value = res.message ?: "تعذّر حفظ الطبق"
+          return@launch
+        }
+        _errorMessage.value = null
         _dishes.update { list -> listOf(saved) + list.filterNot { it.id == saved.id } }
+      } catch (e: Throwable) {
+        _errorMessage.value = ApiErrorParser.parse(e)
       }
     }
   }
@@ -338,9 +373,17 @@ class RemoteAblaFahidaRepository(
   override fun deleteChefDish(dishId: String) {
     val idInt = dishId.toIntOrNull() ?: return
     scope.launch {
-      runCatching {
-        api.deleteDish(idInt)
+      try {
+        val res = api.deleteDish(idInt)
+        if (!res.isSuccessful) {
+          val err = ApiErrorParser.parseErrorBody(res.errorBody()?.string())
+          _errorMessage.value = err ?: "تعذّر حذف الطبق (${res.code()})"
+          return@launch
+        }
+        _errorMessage.value = null
         _dishes.update { list -> list.filterNot { it.id == dishId } }
+      } catch (e: Throwable) {
+        _errorMessage.value = ApiErrorParser.parse(e)
       }
     }
   }

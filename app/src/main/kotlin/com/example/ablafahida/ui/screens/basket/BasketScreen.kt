@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.ui.components.AblaTopBar
+import com.example.ablafahida.ui.components.ErrorBanner
 import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
@@ -50,6 +51,7 @@ fun BasketScreen(
   onOrderConfirmed: (orderId: String) -> Unit,
 ) {
   val state by viewModel.basketState.collectAsStateWithLifecycle()
+  val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
   Scaffold(
     topBar = { AblaTopBar(title = "السلة", onBack = onBack) },
@@ -139,6 +141,10 @@ fun BasketScreen(
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
         )
+      }
+
+      item {
+        ErrorBanner(message = errorMessage, onDismiss = viewModel::clearError)
       }
 
       item {
