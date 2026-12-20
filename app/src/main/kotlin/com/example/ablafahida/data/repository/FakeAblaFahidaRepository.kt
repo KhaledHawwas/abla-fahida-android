@@ -46,6 +46,10 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
   // في الوضع التجريبي نربط الشيف بأول مطبخ (m1) لعرض أطباق وطلبات جاهزة
   private val demoChefMotherId = "m1"
 
+  override suspend fun refreshAll() {
+    delay(350)
+  }
+
   override suspend fun login(phone: String, password: String): Result<UserSession> {
     if (phone.isBlank() || password.length < 4) {
       return Result.failure(IllegalArgumentException("أدخل رقم الموبايل وكلمة مرور (4 أحرف على الأقل)"))

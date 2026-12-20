@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -30,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.components.OrderStatusChip
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChefDashboardScreen(
   viewModel: ChefViewModel,
@@ -51,6 +54,7 @@ fun ChefDashboardScreen(
   onEditDish: (String) -> Unit,
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
   Scaffold(
     topBar = { AblaTopBar(title = "لوحة الشيف", onBack = onBack) },
@@ -62,11 +66,16 @@ fun ChefDashboardScreen(
       )
     },
   ) { innerPadding ->
-    LazyColumn(
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = viewModel::refresh,
       modifier = Modifier.fillMaxSize().padding(innerPadding),
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 90.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 90.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
       // أرباح اليوم
       item {
         Surface(
@@ -145,6 +154,7 @@ fun ChefDashboardScreen(
             }
           }
         }
+      }
       }
     }
   }

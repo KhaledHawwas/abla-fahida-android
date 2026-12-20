@@ -86,7 +86,7 @@ class RemoteAblaFahidaRepository(
     scope.launch { refreshAll() }
   }
 
-  private suspend fun refreshAll() {
+  override suspend fun refreshAll() {
     runCatching {
       val kitchens = api.getKitchens().data.orEmpty()
       _mothers.value = kitchens.map { it.toMother() }

@@ -8,10 +8,13 @@ import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.data.model.OrderStatus
 import com.example.ablafahida.data.repository.AblaFahidaRepository
 import com.example.ablafahida.di.AppContainer
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class ChefState(
   val myDishes: List<Dish> = emptyList(),
@@ -39,6 +42,18 @@ class ChefViewModel(
         .sumOf { it.totalEgp },
     )
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChefState())
+
+  private val _isRefreshing = MutableStateFlow(false)
+  val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+  fun refresh() {
+    if (_isRefreshing.value) return
+    viewModelScope.launch {
+      _isRefreshing.value = true
+      repository.refreshAll()
+      _isRefreshing.value = false
+    }
+  }
 
   fun getDishById(dishId: String): Dish? = repository.getDishById(dishId)
 

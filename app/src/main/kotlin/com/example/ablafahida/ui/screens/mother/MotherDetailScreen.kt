@@ -26,12 +26,14 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,6 +47,7 @@ import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MotherDetailScreen(
   motherId: String,
@@ -58,6 +61,7 @@ fun MotherDetailScreen(
   val dishes by remember(motherId) { viewModel.observeDishes(motherId) }
     .collectAsStateWithLifecycle(initialValue = emptyList())
   val basket by viewModel.basket.collectAsStateWithLifecycle()
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
   val myBasket = basket.filter { it.dish.motherId == motherId }
   val basketCount = myBasket.sumOf { it.quantity }
@@ -74,7 +78,11 @@ fun MotherDetailScreen(
       return@Scaffold
     }
 
-    Box(Modifier.fillMaxSize().padding(innerPadding)) {
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = viewModel::refresh,
+      modifier = Modifier.fillMaxSize().padding(innerPadding),
+    ) {
       LazyColumn(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 90.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -23,11 +23,13 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,6 +43,7 @@ import com.example.ablafahida.data.model.OrderStatus
 import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderDetailScreen(
   orderId: String,
@@ -50,6 +53,7 @@ fun OrderDetailScreen(
 ) {
   val order by remember(orderId) { viewModel.observeOrder(orderId) }
     .collectAsStateWithLifecycle(initialValue = null)
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
   Scaffold(
     topBar = { AblaTopBar(title = "تفاصيل الطلب", onBack = onBack) },
@@ -62,11 +66,16 @@ fun OrderDetailScreen(
       return@Scaffold
     }
 
-    LazyColumn(
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = viewModel::refresh,
       modifier = Modifier.fillMaxSize().padding(innerPadding),
-      contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
       // كود الاستلام
       item {
         Surface(
@@ -148,6 +157,7 @@ fun OrderDetailScreen(
           Spacer(Modifier.width(8.dp))
           Text("مراسلة ${current.motherName}")
         }
+      }
       }
     }
   }

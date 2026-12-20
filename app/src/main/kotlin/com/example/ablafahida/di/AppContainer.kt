@@ -25,7 +25,7 @@ object AppContainer {
   //    false = FakeAblaFahidaRepository (works offline with sample data)
   //    true  = RemoteAblaFahidaRepository (Retrofit REST API)
   // =========================================================================
-  const val USE_REAL_API: Boolean = false
+  const val USE_REAL_API: Boolean = true
 
   // Backend base URL used when USE_REAL_API = true (10.0.2.2 = PC localhost on emulator)
   const val API_BASE_URL: String = ApiClient.DEFAULT_BASE_URL

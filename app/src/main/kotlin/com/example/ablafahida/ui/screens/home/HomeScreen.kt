@@ -26,11 +26,13 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import com.example.ablafahida.data.model.Mother
 import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
   viewModel: CustomerViewModel,
@@ -50,8 +53,13 @@ fun HomeScreen(
   onOpenBasket: () -> Unit,
 ) {
   val state by viewModel.homeState.collectAsStateWithLifecycle()
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
-  Box(modifier = Modifier.fillMaxSize()) {
+  PullToRefreshBox(
+    isRefreshing = isRefreshing,
+    onRefresh = viewModel::refresh,
+    modifier = Modifier.fillMaxSize(),
+  ) {
     LazyColumn(
       modifier = Modifier.fillMaxSize(),
       contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 90.dp),

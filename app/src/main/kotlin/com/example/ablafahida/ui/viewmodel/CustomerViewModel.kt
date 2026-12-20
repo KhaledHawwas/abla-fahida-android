@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,6 +51,18 @@ class CustomerViewModel(
   private val selectedCategory = MutableStateFlow(FoodCategory.ALL)
   private val selectedSlot = MutableStateFlow(MockData.pickupTimeSlots.first())
   private val orderNote = MutableStateFlow("")
+
+  private val _isRefreshing = MutableStateFlow(false)
+  val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+  fun refresh() {
+    if (_isRefreshing.value) return
+    viewModelScope.launch {
+      _isRefreshing.value = true
+      repository.refreshAll()
+      _isRefreshing.value = false
+    }
+  }
 
   // حالة الشاشة الرئيسية
   val homeState: StateFlow<HomeState> = combine(

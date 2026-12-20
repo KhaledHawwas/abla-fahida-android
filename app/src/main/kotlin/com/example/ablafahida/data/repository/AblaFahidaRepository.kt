@@ -24,6 +24,9 @@ interface AblaFahidaRepository {
   val orders: StateFlow<List<Order>>
   val chatThreads: StateFlow<List<ChatThread>>
 
+  // Refresh
+  suspend fun refreshAll() {}
+
   // Auth
   suspend fun login(phone: String, password: String): Result<UserSession>
   suspend fun register(name: String, phone: String, password: String, role: UserRole): Result<UserSession>

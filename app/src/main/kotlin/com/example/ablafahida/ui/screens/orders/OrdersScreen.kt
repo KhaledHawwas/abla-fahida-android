@@ -17,10 +17,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,12 +37,14 @@ import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.ui.components.OrderStatusChip
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrdersScreen(
   viewModel: CustomerViewModel,
   onOrderClick: (String) -> Unit,
 ) {
   val allOrders by viewModel.orders.collectAsStateWithLifecycle()
+  val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
   var selectedTab by remember { mutableIntStateOf(0) }
 
   val active = allOrders.filter { it.isActive }
@@ -59,17 +63,28 @@ fun OrdersScreen(
       Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }, text = { Text("سابقة (${past.size})") })
     }
 
-    if (shown.isEmpty()) {
-      Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("لا توجد طلبات", color = MaterialTheme.colorScheme.onSurfaceVariant)
-      }
-    } else {
-      LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        items(shown, key = { it.id }) { order ->
-          OrderCard(order = order, onClick = { onOrderClick(order.id) })
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = viewModel::refresh,
+      modifier = Modifier.fillMaxSize(),
+    ) {
+      if (shown.isEmpty()) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+          item {
+            Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+              Text("لا توجد طلبات", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+          }
+        }
+      } else {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize(),
+          contentPadding = PaddingValues(16.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          items(shown, key = { it.id }) { order ->
+            OrderCard(order = order, onClick = { onOrderClick(order.id) })
+          }
         }
       }
     }
