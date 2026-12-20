@@ -12,9 +12,8 @@ import java.util.concurrent.TimeUnit
  */
 object ApiClient {
 
-  // 10.0.2.2 points to localhost on your PC from Android Emulator.
-  // Replace with your friend's deployed URL or local Wi-Fi IP (e.g. "http://192.168.1.10:3000/").
-  const val DEFAULT_BASE_URL = "http://10.0.2.2:3000/"
+  // Live backend server URL (http://tabkht-bayt.doasp.net/swagger)
+  const val DEFAULT_BASE_URL = "http://tabkht-bayt.doasp.net/"
 
   fun create(
     baseUrl: String = DEFAULT_BASE_URL,

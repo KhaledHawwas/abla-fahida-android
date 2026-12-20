@@ -1,122 +1,194 @@
 package com.example.ablafahida.data.api
 
-import com.google.gson.annotations.SerializedName
+/**
+ * غلاف الاستجابة الموحد من الباك إند (ASP.NET Core ApiResponse<T>).
+ */
+data class ApiResponse<T>(
+  val success: Boolean = false,
+  val message: String? = null,
+  val data: T? = null,
+)
 
 // --- Auth DTOs ---
 
-data class RegisterRequest(
+data class RegisterRequestDto(
   val name: String,
   val phone: String,
   val password: String,
   val role: String, // "customer" or "chef"
 )
 
-data class LoginRequest(
+data class LoginRequestDto(
   val phone: String,
   val password: String,
 )
 
-data class AuthResponse(
-  val token: String,
-  val user: UserDto,
-)
-
-data class UserDto(
+data class UserProfileDto(
   val id: String,
   val name: String,
   val phone: String,
   val role: String,
+  val kitchenId: Int? = null,
+  val createdAtUtc: String? = null,
+)
+
+data class AuthResponseDto(
+  val token: String,
+  val expiresAtUtc: String? = null,
+  val user: UserProfileDto,
 )
 
 // --- Kitchen & Dish DTOs ---
 
-data class KitchenDto(
-  val id: String,
+data class KitchenSummaryDto(
+  val id: Int,
+  val chefId: String? = null,
+  val chefName: String? = null,
   val name: String,
-  @SerializedName("kitchen_name") val kitchenName: String? = null,
-  val area: String? = null,
-  @SerializedName("distance_text") val distanceText: String? = null,
-  @SerializedName("distance_km") val distanceKm: Double? = null,
-  @SerializedName("photo_url") val photoUrl: String? = null,
-  val story: String? = null,
-  val quote: String? = null,
+  val photoUrl: String? = null,
+  val locationText: String? = null,
   val rating: Double? = null,
-  @SerializedName("orders_completed") val ordersCompleted: Int? = null,
+  val totalReviews: Int? = null,
+  val isOpen: Boolean = true,
+  val openingTime: String? = null,
+  val closingTime: String? = null,
+  val availableDishesCount: Int = 0,
+)
+
+data class KitchenDetailDto(
+  val id: Int,
+  val chefId: String? = null,
+  val chefName: String? = null,
+  val name: String,
+  val story: String? = null,
+  val photoUrl: String? = null,
+  val locationText: String? = null,
+  val rating: Double? = null,
+  val totalReviews: Int? = null,
+  val isOpen: Boolean = true,
+  val openingTime: String? = null,
+  val closingTime: String? = null,
+  val dishes: List<DishDto> = emptyList(),
+)
+
+data class CreateKitchenRequestDto(
+  val name: String,
+  val story: String? = null,
+  val photoUrl: String? = null,
+  val locationText: String? = null,
+  val isOpen: Boolean = true,
+  val openingTime: String? = "09:00",
+  val closingTime: String? = "22:00",
 )
 
 data class DishDto(
-  val id: String,
-  @SerializedName("kitchen_id") val kitchenId: String,
+  val id: Int,
+  val kitchenId: Int,
   val name: String,
   val description: String? = null,
-  val price: Int,
-  @SerializedName("photo_url") val photoUrl: String? = null,
-  val category: String? = null,
-  val servings: String? = null,
-  @SerializedName("is_available_today") val isAvailableToday: Boolean = true,
-  @SerializedName("is_popular") val isPopular: Boolean = false,
+  val price: Double,
+  val imageUrl: String? = null,
+  val isAvailableToday: Boolean = true,
+  val createdAtUtc: String? = null,
+  val updatedAtUtc: String? = null,
 )
 
-data class CreateDishRequest(
+data class CreateDishRequestDto(
   val name: String,
-  val description: String,
-  val price: Int,
-  @SerializedName("photo_url") val photoUrl: String? = null,
-  val category: String,
-  val servings: String,
-  @SerializedName("is_available_today") val isAvailableToday: Boolean,
+  val description: String? = null,
+  val price: Double,
+  val imageUrl: String? = null,
+  val isAvailableToday: Boolean = true,
 )
 
 // --- Order DTOs ---
 
-data class CreateOrderRequest(
-  @SerializedName("kitchen_id") val kitchenId: String,
-  @SerializedName("pickup_time") val pickupTime: String,
-  val note: String = "",
-  val items: List<OrderItemRequest>,
+data class CreateOrderItemRequestDto(
+  val dishId: Int,
+  val quantity: Int,
 )
 
-data class OrderItemRequest(
-  @SerializedName("dish_id") val dishId: String,
-  val quantity: Int,
+data class CreateOrderRequestDto(
+  val kitchenId: Int,
+  val items: List<CreateOrderItemRequestDto>,
+  val requestedPickupTimeUtc: String,
+  val notes: String? = null,
 )
 
 data class OrderItemDto(
-  @SerializedName("dish_id") val dishId: String,
-  @SerializedName("dish_name") val dishName: String,
-  val price: Int,
+  val id: Int = 0,
+  val dishId: Int,
+  val dishName: String,
+  val unitPrice: Double,
   val quantity: Int,
+  val lineTotal: Double,
 )
 
 data class OrderDto(
-  val id: String,
-  @SerializedName("pickup_code") val pickupCode: String,
-  @SerializedName("kitchen_id") val kitchenId: String,
-  @SerializedName("kitchen_name") val kitchenName: String? = null,
-  val area: String? = null,
-  val items: List<OrderItemDto> = emptyList(),
-  val total: Int,
-  @SerializedName("pickup_time") val pickupTime: String,
-  val note: String? = null,
+  val id: Int,
+  val pickupCode: String,
+  val kitchenId: Int,
+  val kitchenName: String? = null,
+  val kitchenLocationText: String? = null,
+  val customerId: String? = null,
+  val customerName: String? = null,
+  val customerPhone: String? = null,
   val status: String, // pending | accepted | ready | picked_up | rejected | cancelled
-  @SerializedName("created_at") val createdAt: String? = null,
+  val paymentMethod: String? = null,
+  val totalAmount: Double,
+  val requestedPickupTimeUtc: String? = null,
+  val notes: String? = null,
+  val rejectionReason: String? = null,
+  val createdAtUtc: String? = null,
+  val items: List<OrderItemDto> = emptyList(),
 )
 
-data class UpdateOrderStatusRequest(
+data class UpdateOrderStatusRequestDto(
   val status: String,
+  val reason: String? = null,
+)
+
+// --- Chef Dashboard DTO ---
+
+data class ChefDashboardDto(
+  val kitchenId: Int,
+  val kitchenName: String,
+  val dateUtc: String? = null,
+  val todayEarnings: Double = 0.0,
+  val todayConfirmedEarnings: Double = 0.0,
+  val totalOrdersToday: Int = 0,
+  val incomingOrders: List<OrderDto> = emptyList(),
 )
 
 // --- Chat DTOs ---
 
-data class MessageDto(
-  val id: String,
-  @SerializedName("kitchen_id") val kitchenId: String? = null,
-  val text: String,
-  @SerializedName("is_from_customer") val isFromCustomer: Boolean,
-  @SerializedName("created_at") val createdAt: String? = null,
+data class ConversationDto(
+  val id: Int,
+  val kitchenId: Int,
+  val kitchenName: String? = null,
+  val kitchenPhotoUrl: String? = null,
+  val chefId: String? = null,
+  val chefName: String? = null,
+  val customerId: String? = null,
+  val customerName: String? = null,
+  val lastMessageBody: String? = null,
+  val lastMessageAtUtc: String? = null,
 )
 
-data class SendMessageRequest(
-  @SerializedName("kitchen_id") val kitchenId: String,
-  val text: String,
+data class CreateConversationRequestDto(
+  val kitchenId: Int,
+)
+
+data class MessageDto(
+  val id: Int,
+  val conversationId: Int,
+  val senderId: String? = null,
+  val senderName: String? = null,
+  val senderRole: String? = null,
+  val body: String,
+  val sentAtUtc: String? = null,
+)
+
+data class SendMessageRequestDto(
+  val body: String,
 )

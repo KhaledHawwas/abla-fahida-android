@@ -30,7 +30,7 @@ class ChefViewModel(
     repository.dishes,
     repository.orders,
   ) { allDishes, allOrders ->
-    val chefDishes = allDishes.filter { it.motherId == "m1" }
+    val chefDishes = if (AppContainer.USE_REAL_API) allDishes else allDishes.filter { it.motherId == "m1" }
     ChefState(
       myDishes = chefDishes,
       incomingOrders = allOrders,

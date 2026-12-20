@@ -11,61 +11,87 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
- * Retrofit API Service matching the exact backend contract:
- * - POST /auth/register, POST /auth/login
- * - GET /kitchens?search=, GET /kitchens/{id}, GET /kitchens/{id}/dishes
- * - POST /dishes, PUT /dishes/{id}, DELETE /dishes/{id}
- * - POST /orders, GET /orders/my, GET /orders/chef, PATCH /orders/{id}/status
- * - GET /chats/{kitchenId}, POST /messages
+ * Retrofit API Service matching http://tabkht-bayt.doasp.net/swagger/v1/swagger.json
  */
 interface ApiService {
 
-  // Auth
-  @POST("auth/register")
-  suspend fun register(@Body request: RegisterRequest): AuthResponse
+  // --- Auth ---
+  @POST("api/auth/register")
+  suspend fun register(@Body request: RegisterRequestDto): ApiResponse<AuthResponseDto>
 
-  @POST("auth/login")
-  suspend fun login(@Body request: LoginRequest): AuthResponse
+  @POST("api/auth/login")
+  suspend fun login(@Body request: LoginRequestDto): ApiResponse<AuthResponseDto>
 
-  // Kitchens & Dishes
-  @GET("kitchens")
-  suspend fun getKitchens(@Query("search") search: String? = null): List<KitchenDto>
+  @GET("api/auth/me")
+  suspend fun getMe(): ApiResponse<UserProfileDto>
 
-  @GET("kitchens/{id}")
-  suspend fun getKitchenById(@Path("id") id: String): KitchenDto
+  // --- Kitchens & Dishes ---
+  @GET("api/kitchens")
+  suspend fun getKitchens(@Query("search") search: String? = null): ApiResponse<List<KitchenSummaryDto>>
 
-  @GET("kitchens/{id}/dishes")
-  suspend fun getKitchenDishes(@Path("id") kitchenId: String): List<DishDto>
+  @GET("api/kitchens/{id}")
+  suspend fun getKitchenById(@Path("id") id: Int): ApiResponse<KitchenDetailDto>
 
-  @POST("dishes")
-  suspend fun createDish(@Body request: CreateDishRequest): DishDto
+  @GET("api/kitchens/{id}/dishes")
+  suspend fun getKitchenDishes(@Path("id") kitchenId: Int): ApiResponse<List<DishDto>>
 
-  @PUT("dishes/{id}")
-  suspend fun updateDish(@Path("id") dishId: String, @Body request: CreateDishRequest): DishDto
+  @POST("api/dishes")
+  suspend fun createDish(@Body request: CreateDishRequestDto): ApiResponse<DishDto>
 
-  @DELETE("dishes/{id}")
-  suspend fun deleteDish(@Path("id") dishId: String): Response<Unit>
+  @PUT("api/dishes/{id}")
+  suspend fun updateDish(@Path("id") dishId: Int, @Body request: CreateDishRequestDto): ApiResponse<DishDto>
 
-  // Orders
-  @POST("orders")
-  suspend fun createOrder(@Body request: CreateOrderRequest): OrderDto
+  @DELETE("api/dishes/{id}")
+  suspend fun deleteDish(@Path("id") dishId: Int): Response<Unit>
 
-  @GET("orders/my")
-  suspend fun getMyOrders(): List<OrderDto>
+  // --- Chef ---
+  @GET("api/chef/dashboard")
+  suspend fun getChefDashboard(): ApiResponse<ChefDashboardDto>
 
-  @GET("orders/chef")
-  suspend fun getChefOrders(): List<OrderDto>
+  @GET("api/chef/kitchen")
+  suspend fun getChefKitchen(): ApiResponse<KitchenDetailDto>
 
-  @PATCH("orders/{id}/status")
+  @POST("api/chef/kitchen")
+  suspend fun createChefKitchen(@Body request: CreateKitchenRequestDto): ApiResponse<KitchenDetailDto>
+
+  @PUT("api/chef/kitchen")
+  suspend fun updateChefKitchen(@Body request: CreateKitchenRequestDto): ApiResponse<KitchenDetailDto>
+
+  // --- Orders ---
+  @POST("api/orders")
+  suspend fun createOrder(@Body request: CreateOrderRequestDto): ApiResponse<OrderDto>
+
+  @GET("api/orders/my")
+  suspend fun getMyOrders(): ApiResponse<List<OrderDto>>
+
+  @GET("api/orders/chef")
+  suspend fun getChefOrders(): ApiResponse<List<OrderDto>>
+
+  @GET("api/orders/{id}")
+  suspend fun getOrderById(@Path("id") orderId: Int): ApiResponse<OrderDto>
+
+  @PATCH("api/orders/{id}/status")
   suspend fun updateOrderStatus(
-    @Path("id") orderId: String,
-    @Body request: UpdateOrderStatusRequest,
-  ): OrderDto
+    @Path("id") orderId: Int,
+    @Body request: UpdateOrderStatusRequestDto,
+  ): ApiResponse<OrderDto>
 
-  // Chat
-  @GET("chats/{kitchenId}")
-  suspend fun getChatMessages(@Path("kitchenId") kitchenId: String): List<MessageDto>
+  // --- Chats ---
+  @GET("api/chats")
+  suspend fun getConversations(): ApiResponse<List<ConversationDto>>
 
-  @POST("messages")
-  suspend fun sendMessage(@Body request: SendMessageRequest): MessageDto
+  @POST("api/chats")
+  suspend fun createConversation(@Body request: CreateConversationRequestDto): ApiResponse<ConversationDto>
+
+  @GET("api/chats/{conversationId}/messages")
+  suspend fun getMessages(
+    @Path("conversationId") conversationId: Int,
+    @Query("afterMessageId") afterMessageId: Int? = null,
+  ): ApiResponse<List<MessageDto>>
+
+  @POST("api/chats/{conversationId}/messages")
+  suspend fun sendMessage(
+    @Path("conversationId") conversationId: Int,
+    @Body request: SendMessageRequestDto,
+  ): ApiResponse<MessageDto>
 }
