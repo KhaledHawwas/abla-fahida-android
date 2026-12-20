@@ -8,8 +8,6 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -22,8 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -61,6 +59,24 @@ private val bottomTabs = listOf(
   BottomTab("حسابي", Icons.Filled.Person),
 )
 
+/** Replaces the entire backstack without ever letting it become empty (prevents NavDisplay crash). */
+private fun MutableList<NavKey>.replaceAllWith(vararg keys: NavKey) {
+  if (keys.isEmpty()) return
+  add(keys.first())
+  while (size > 1) removeAt(0)
+  for (i in 1 until keys.size) add(keys[i])
+}
+
+/** Replaces the top destination atomically without emptying the backstack. */
+private fun MutableList<NavKey>.replaceTopWith(key: NavKey) {
+  if (isEmpty()) add(key) else this[lastIndex] = key
+}
+
+/** Safely pops the top destination only if there is a previous entry. */
+private fun MutableList<NavKey>.popSafely() {
+  if (size > 1) removeAt(lastIndex)
+}
+
 @Composable
 fun MainNavigation() {
   val authViewModel: AuthViewModel = viewModel()
@@ -75,19 +91,11 @@ fun MainNavigation() {
 
   NavDisplay(
     backStack = backStack,
-    onBack = {
-      if (backStack.size > 1) {
-        backStack.removeLastOrNull()
-      }
-    },
+    onBack = { backStack.popSafely() },
     entryProvider = entryProvider {
       entry<OnboardingKey> {
         OnboardingScreen(
-          onFinish = {
-            homeViewModel.completeOnboarding()
-            backStack.clear()
-            backStack.add(AuthKey)
-          },
+          onFinish = { backStack.replaceAllWith(AuthKey) },
         )
       }
 
@@ -95,21 +103,19 @@ fun MainNavigation() {
         AuthScreen(
           viewModel = authViewModel,
           onAuthenticated = { role ->
-            backStack.clear()
-            backStack.add(MainTabsKey)
             if (role == UserRole.CHEF) {
-              backStack.add(ChefRegisterKey)
+              backStack.replaceAllWith(MainTabsKey, ChefRegisterKey)
+            } else {
+              backStack.replaceAllWith(MainTabsKey)
             }
           },
-          onContinueAsGuest = {
-            backStack.clear()
-            backStack.add(MainTabsKey)
-          },
+          onContinueAsGuest = { backStack.replaceAllWith(MainTabsKey) },
         )
       }
 
       entry<MainTabsKey> {
         MainTabsShell(
+          authViewModel = authViewModel,
           homeViewModel = homeViewModel,
           ordersViewModel = ordersViewModel,
           messagesViewModel = messagesViewModel,
@@ -118,6 +124,7 @@ fun MainNavigation() {
           onOpenBasket = { backStack.add(BasketKey) },
           onOrderClick = { orderId -> backStack.add(OrderDetailKey(orderId)) },
           onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
+          onOpenAuth = { backStack.add(AuthKey) },
           onEnterChefMode = { isRegistered ->
             if (isRegistered) {
               backStack.add(ChefDashboardKey)
@@ -132,7 +139,7 @@ fun MainNavigation() {
         MotherDetailScreen(
           motherId = key.motherId,
           viewModel = motherDetailViewModel,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { backStack.popSafely() },
           onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
           onOpenBasket = { backStack.add(BasketKey) },
         )
@@ -141,11 +148,8 @@ fun MainNavigation() {
       entry<BasketKey> {
         BasketScreen(
           viewModel = basketViewModel,
-          onBack = { backStack.removeLastOrNull() },
-          onOrderConfirmed = { orderId ->
-            backStack.removeLastOrNull()
-            backStack.add(OrderDetailKey(orderId))
-          },
+          onBack = { backStack.popSafely() },
+          onOrderConfirmed = { orderId -> backStack.replaceTopWith(OrderDetailKey(orderId)) },
         )
       }
 
@@ -153,7 +157,7 @@ fun MainNavigation() {
         OrderDetailScreen(
           orderId = key.orderId,
           viewModel = ordersViewModel,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { backStack.popSafely() },
           onOpenChat = { motherId -> backStack.add(ChatKey(motherId)) },
         )
       }
@@ -162,25 +166,22 @@ fun MainNavigation() {
         ChatScreen(
           motherId = key.motherId,
           viewModel = messagesViewModel,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { backStack.popSafely() },
         )
       }
 
       entry<ChefRegisterKey> {
         ChefRegisterScreen(
           viewModel = chefViewModel,
-          onBack = { backStack.removeLastOrNull() },
-          onRegistered = {
-            backStack.removeLastOrNull()
-            backStack.add(ChefDashboardKey)
-          },
+          onBack = { backStack.popSafely() },
+          onRegistered = { backStack.replaceTopWith(ChefDashboardKey) },
         )
       }
 
       entry<ChefDashboardKey> {
         ChefDashboardScreen(
           viewModel = chefViewModel,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { backStack.popSafely() },
           onAddDish = { backStack.add(ChefDishKey(null)) },
           onEditDish = { dishId -> backStack.add(ChefDishKey(dishId)) },
         )
@@ -190,7 +191,7 @@ fun MainNavigation() {
         ChefDishScreen(
           dishId = key.dishId,
           viewModel = chefViewModel,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { backStack.popSafely() },
         )
       }
     },
@@ -199,6 +200,7 @@ fun MainNavigation() {
 
 @Composable
 private fun MainTabsShell(
+  authViewModel: AuthViewModel,
   homeViewModel: HomeViewModel,
   ordersViewModel: OrdersViewModel,
   messagesViewModel: MessagesViewModel,
@@ -207,10 +209,10 @@ private fun MainTabsShell(
   onOpenBasket: () -> Unit,
   onOrderClick: (String) -> Unit,
   onOpenChat: (String) -> Unit,
+  onOpenAuth: () -> Unit,
   onEnterChefMode: (Boolean) -> Unit,
 ) {
   var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-  val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
   Scaffold(
     bottomBar = {
@@ -219,17 +221,7 @@ private fun MainTabsShell(
           NavigationBarItem(
             selected = selectedTab == index,
             onClick = { selectedTab = index },
-            icon = {
-              if (index == 2 && homeState.unreadMessagesCount > 0) {
-                BadgedBox(
-                  badge = { Badge { Text("${homeState.unreadMessagesCount}") } },
-                ) {
-                  Icon(tab.icon, contentDescription = tab.label)
-                }
-              } else {
-                Icon(tab.icon, contentDescription = tab.label)
-              }
-            },
+            icon = { Icon(tab.icon, contentDescription = tab.label) },
             label = { Text(tab.label) },
           )
         }
@@ -256,8 +248,9 @@ private fun MainTabsShell(
           onOpenChat = onOpenChat,
         )
         3 -> AccountScreen(
-          homeViewModel = homeViewModel,
+          authViewModel = authViewModel,
           chefViewModel = chefViewModel,
+          onOpenAuth = onOpenAuth,
           onEnterChefMode = onEnterChefMode,
         )
       }

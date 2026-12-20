@@ -49,7 +49,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
 import com.example.ablafahida.data.model.Mother
-import com.example.ablafahida.ui.components.AnimatedHeartButton
 import com.example.ablafahida.ui.components.EmojiAvatar
 import com.example.ablafahida.ui.components.ImpactBannerChip
 import com.example.ablafahida.ui.viewmodel.HomeViewModel
@@ -179,8 +178,6 @@ fun HomeScreen(
         items(state.nearbyMothers, key = { it.id }) { mother ->
           MotherCard(
             mother = mother,
-            isFavorite = mother.id in state.favoriteMotherIds,
-            onToggleFavorite = { viewModel.toggleFavorite(mother.id) },
             onClick = { onMotherClick(mother.id) },
           )
         }
@@ -304,8 +301,6 @@ private fun PopularDishCard(
 @Composable
 private fun MotherCard(
   mother: Mother,
-  isFavorite: Boolean,
-  onToggleFavorite: () -> Unit,
   onClick: () -> Unit,
 ) {
   Card(
@@ -359,7 +354,6 @@ private fun MotherCard(
             )
           }
         }
-        AnimatedHeartButton(isFavorite = isFavorite, onClick = onToggleFavorite)
       }
 
       Spacer(modifier = Modifier.height(10.dp))

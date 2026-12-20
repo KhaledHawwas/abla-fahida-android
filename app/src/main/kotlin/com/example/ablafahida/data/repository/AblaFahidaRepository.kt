@@ -5,7 +5,6 @@ import com.example.ablafahida.data.model.ChatThread
 import com.example.ablafahida.data.model.ChefKitchen
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
-import com.example.ablafahida.data.model.ImpactSummary
 import com.example.ablafahida.data.model.Mother
 import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.data.model.OrderStatus
@@ -18,23 +17,18 @@ import kotlinx.coroutines.flow.StateFlow
  * واجهة المستودع الرئيسية (Repository Interface).
  *
  * تفصل طبقة الـ ViewModel عن مصدر البيانات تماماً.
- * للتبديل من البيانات التجريبية [FakeAblaFahidaRepository] إلى سيرفر حقيقي (Retrofit / Firebase)
- * أو قاعدة بيانات محلية (Room)، فقط نفّذ هذه الواجهة وغيّر السطر الواحد في [com.example.ablafahida.di.AppContainer].
+ * كل العمليات هنا مرتبطة مباشرة بـ [com.example.ablafahida.data.api.ApiService] و DataStore.
  */
 interface AblaFahidaRepository {
-  val onboardingCompleted: StateFlow<Boolean>
   val mothers: StateFlow<List<Mother>>
   val dishes: StateFlow<List<Dish>>
   val basket: StateFlow<List<BasketItem>>
   val orders: StateFlow<List<Order>>
   val chatThreads: StateFlow<List<ChatThread>>
   val chefKitchen: StateFlow<ChefKitchen>
-  val favoriteMotherIds: StateFlow<Set<String>>
   val currentUser: StateFlow<UserSession?>
 
-  fun completeOnboarding()
-
-  // Auth operations
+  // Auth operations (persisted via DataStore)
   suspend fun login(phone: String, password: String): Result<UserSession>
   suspend fun register(name: String, phone: String, password: String, role: UserRole): Result<UserSession>
   suspend fun logout()
@@ -43,11 +37,8 @@ interface AblaFahidaRepository {
   fun getDishesForMother(motherId: String): Flow<List<Dish>>
   fun getOrderById(orderId: String): Flow<Order?>
   fun getChatThread(motherId: String): Flow<ChatThread?>
-  fun getImpactSummary(): Flow<ImpactSummary>
 
-  fun toggleFavoriteMother(motherId: String)
-
-  // Basket operations
+  // Basket operations (transient checkout cart before placing an order)
   fun addToBasket(dish: Dish)
   fun updateBasketQuantity(dishId: String, delta: Int)
   fun clearBasket()
@@ -60,7 +51,6 @@ interface AblaFahidaRepository {
   // Chat operations
   suspend fun sendMessage(motherId: String, text: String)
   suspend fun refreshChat(motherId: String) {}
-  fun markThreadAsRead(motherId: String)
 
   // Chef Mode operations
   fun registerChefKitchen(

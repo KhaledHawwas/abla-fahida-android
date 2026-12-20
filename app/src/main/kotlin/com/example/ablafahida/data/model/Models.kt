@@ -128,7 +128,6 @@ data class ChatThread(
   val motherEmoji: String,
   val kitchenName: String,
   val messages: List<ChatMessage>,
-  val unreadCount: Int = 0,
   val isMotherTyping: Boolean = false,
 ) {
   val lastMessage: String get() = messages.lastOrNull()?.text.orEmpty()
@@ -144,13 +143,4 @@ data class ChefKitchen(
   val phone: String = "",
   val story: String = "",
   val avatarEmoji: String = "👩‍🍳",
-)
-
-data class ImpactSummary(
-  val userOrdersCount: Int,
-  val userSpentEgp: Int,
-  val userToMothersEgp: Int,
-  val mothersSupportedCount: Int,
-  val communityMealsCount: Int,
-  val communityIncomeEgp: Int,
 )

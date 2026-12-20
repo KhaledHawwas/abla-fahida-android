@@ -233,7 +233,6 @@ object MockData {
       motherName = "أبلة فهيدة",
       motherEmoji = "👵🏽",
       kitchenName = "مطبخ أبلة فهيدة",
-      unreadCount = 1,
       messages = listOf(
         ChatMessage("msg1", "السلام عليكم يا أبلة، هل ورق العنب فيه شطة؟", true, "2:10 م"),
         ChatMessage("msg2", "وعليكم السلام يا حبيبي، لا من غير شطة خالص، وبعملك ليمون زيادة على جنب 🍋", false, "2:12 م"),
@@ -244,7 +243,6 @@ object MockData {
       motherName = "أم كريم",
       motherEmoji = "👩🏽‍🍳",
       kitchenName = "حلة أم كريم",
-      unreadCount = 0,
       messages = listOf(
         ChatMessage("msg3", "تسلم إيدك يا أم كريم البشاميل كان تحفة!", true, "الخميس"),
         ChatMessage("msg4", "ألف هنا وشفا على قلبك يا ابني، نورت مطبخي ❤️", false, "الخميس"),

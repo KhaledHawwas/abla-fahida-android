@@ -2,6 +2,7 @@ package com.example.ablafahida.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ablafahida.data.model.BasketItem
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
 import com.example.ablafahida.data.model.Mother
@@ -18,10 +19,8 @@ data class HomeUiState(
   val selectedCategory: FoodCategory = FoodCategory.ALL,
   val popularDishes: List<Dish> = emptyList(),
   val nearbyMothers: List<Mother> = emptyList(),
-  val favoriteMotherIds: Set<String> = emptySet(),
   val basketCount: Int = 0,
   val basketTotalEgp: Int = 0,
-  val unreadMessagesCount: Int = 0,
 )
 
 class HomeViewModel(
@@ -31,30 +30,13 @@ class HomeViewModel(
   private val searchQuery = MutableStateFlow("")
   private val selectedCategory = MutableStateFlow(FoodCategory.ALL)
 
-  val onboardingCompleted: StateFlow<Boolean> = repository.onboardingCompleted
-
   val uiState: StateFlow<HomeUiState> = combine(
     searchQuery,
     selectedCategory,
     repository.mothers,
     repository.dishes,
-    repository.favoriteMotherIds,
     repository.basket,
-    repository.chatThreads,
-  ) { values ->
-    val query = values[0] as String
-    val category = values[1] as FoodCategory
-    @Suppress("UNCHECKED_CAST")
-    val mothers = values[2] as List<Mother>
-    @Suppress("UNCHECKED_CAST")
-    val dishes = values[3] as List<Dish>
-    @Suppress("UNCHECKED_CAST")
-    val favorites = values[4] as Set<String>
-    @Suppress("UNCHECKED_CAST")
-    val basket = values[5] as List<com.example.ablafahida.data.model.BasketItem>
-    @Suppress("UNCHECKED_CAST")
-    val threads = values[6] as List<com.example.ablafahida.data.model.ChatThread>
-
+  ) { query, category, mothers, dishes, basket ->
     val normalizedQuery = query.trim()
 
     val matchingDishes = dishes.filter { dish ->
@@ -85,10 +67,8 @@ class HomeViewModel(
       selectedCategory = category,
       popularDishes = popular,
       nearbyMothers = filteredMothers,
-      favoriteMotherIds = favorites,
       basketCount = basket.sumOf { it.quantity },
       basketTotalEgp = basket.sumOf { it.lineTotalEgp },
-      unreadMessagesCount = threads.sumOf { it.unreadCount },
     )
   }.stateIn(
     scope = viewModelScope,
@@ -104,15 +84,7 @@ class HomeViewModel(
     selectedCategory.value = category
   }
 
-  fun toggleFavorite(motherId: String) {
-    repository.toggleFavoriteMother(motherId)
-  }
-
   fun quickAddDish(dish: Dish) {
     repository.addToBasket(dish)
-  }
-
-  fun completeOnboarding() {
-    repository.completeOnboarding()
   }
 }

@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,17 +27,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ablafahida.di.AppContainer
 import com.example.ablafahida.ui.components.EmojiAvatar
+import com.example.ablafahida.ui.viewmodel.AuthViewModel
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
-import com.example.ablafahida.ui.viewmodel.HomeViewModel
 
 @Composable
 fun AccountScreen(
-  homeViewModel: HomeViewModel,
+  authViewModel: AuthViewModel,
   chefViewModel: ChefViewModel,
+  onOpenAuth: () -> Unit,
   onEnterChefMode: (isRegistered: Boolean) -> Unit,
 ) {
-  val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+  val currentUser by authViewModel.currentUser.collectAsStateWithLifecycle()
   val chefState by chefViewModel.uiState.collectAsStateWithLifecycle()
 
   LazyColumn(
@@ -51,7 +54,7 @@ fun AccountScreen(
       )
     }
 
-    // Customer profile card
+    // Logged-in user card (persisted via DataStore)
     item {
       Card(
         modifier = Modifier.fillMaxWidth(),
@@ -59,29 +62,41 @@ fun AccountScreen(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
       ) {
-        Row(
-          modifier = Modifier.padding(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          EmojiAvatar(emoji = "🧑🏽", sizeDp = 58)
-          Spacer(modifier = Modifier.width(14.dp))
-          Column {
-            Text(
-              text = "محمود سمير",
-              style = MaterialTheme.typography.titleLarge,
-              fontWeight = FontWeight.Bold,
-            )
-            Text(
-              text = "القاهرة • مصر الجديدة",
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-              text = "المفضلة: ${homeState.favoriteMotherIds.size} مطبخ",
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.primary,
-            )
+        Column(modifier = Modifier.padding(16.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            EmojiAvatar(emoji = if (currentUser != null) "🧑🏽" else "👋", sizeDp = 56)
+            Spacer(modifier = Modifier.width(14.dp))
+            Column {
+              Text(
+                text = currentUser?.name?.ifBlank { "مستخدم" } ?: "زائر",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+              )
+              Text(
+                text = currentUser?.let { "${it.phone} • ${it.role.arabicLabel}" }
+                  ?: "لم تقم بتسجيل الدخول بعد",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+          Spacer(modifier = Modifier.height(12.dp))
+          if (currentUser == null) {
+            Button(
+              onClick = onOpenAuth,
+              modifier = Modifier.fillMaxWidth(),
+              shape = RoundedCornerShape(12.dp),
+            ) {
+              Text("تسجيل الدخول / إنشاء حساب")
+            }
+          } else {
+            OutlinedButton(
+              onClick = { authViewModel.logout() },
+              modifier = Modifier.fillMaxWidth(),
+              shape = RoundedCornerShape(12.dp),
+            ) {
+              Text("تسجيل الخروج")
+            }
           }
         }
       }
@@ -128,7 +143,7 @@ fun AccountScreen(
       }
     }
 
-    // Technical Architecture info card (great for college presentation!)
+    // Backend mode info card
     item {
       Card(
         modifier = Modifier.fillMaxWidth(),
@@ -140,20 +155,16 @@ fun AccountScreen(
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Text(
-            text = "عن التطبيق (نسخة العرض التجريبي)",
+            text = "عن التطبيق",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
           )
           Text(
-            text = "• مبني بـ Kotlin + Jetpack Compose + Material 3",
+            text = "• مبني بـ Kotlin + Jetpack Compose + Material 3 + MVVM",
             style = MaterialTheme.typography.bodySmall,
           )
           Text(
-            text = "• معمارية MVVM مع StateFlow و Navigation 3",
-            style = MaterialTheme.typography.bodySmall,
-          )
-          Text(
-            text = "• مصدر البيانات الحالي: ${com.example.ablafahida.di.AppContainer.activeMode.label}",
+            text = "• مصدر البيانات الحالي: ${AppContainer.activeMode.label}",
             style = MaterialTheme.typography.bodySmall,
           )
         }

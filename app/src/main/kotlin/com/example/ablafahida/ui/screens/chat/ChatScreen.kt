@@ -59,7 +59,6 @@ fun ChatScreen(
   val listState = rememberLazyListState()
 
   LaunchedEffect(motherId) {
-    viewModel.markAsRead(motherId)
     // Poll every 5 seconds when connected to REST backend
     while (true) {
       viewModel.refreshChat(motherId)

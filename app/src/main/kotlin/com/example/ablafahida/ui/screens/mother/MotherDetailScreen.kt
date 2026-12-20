@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.ui.components.AblaTopBar
-import com.example.ablafahida.ui.components.AnimatedHeartButton
 import com.example.ablafahida.ui.components.EmojiAvatar
 import com.example.ablafahida.ui.components.ImpactBannerChip
 import com.example.ablafahida.ui.viewmodel.MotherDetailUiState
@@ -68,14 +67,6 @@ fun MotherDetailScreen(
       AblaTopBar(
         title = mother?.kitchenName ?: "صفحة الأم",
         onBack = onBack,
-        actions = {
-          if (mother != null) {
-            AnimatedHeartButton(
-              isFavorite = state.isFavorite,
-              onClick = { viewModel.toggleFavorite(mother.id) },
-            )
-          }
-        },
       )
     },
   ) { innerPadding ->

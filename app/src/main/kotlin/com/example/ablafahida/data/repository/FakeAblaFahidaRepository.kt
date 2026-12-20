@@ -7,7 +7,6 @@ import com.example.ablafahida.data.model.ChatThread
 import com.example.ablafahida.data.model.ChefKitchen
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
-import com.example.ablafahida.data.model.ImpactSummary
 import com.example.ablafahida.data.model.Mother
 import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.data.model.OrderStatus
@@ -30,9 +29,6 @@ import kotlin.random.Random
  */
 class FakeAblaFahidaRepository : AblaFahidaRepository {
 
-  private val _onboardingCompleted = MutableStateFlow(false)
-  override val onboardingCompleted: StateFlow<Boolean> = _onboardingCompleted.asStateFlow()
-
   private val _mothers = MutableStateFlow(MockData.mothers)
   override val mothers: StateFlow<List<Mother>> = _mothers.asStateFlow()
 
@@ -51,17 +47,10 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
   private val _chefKitchen = MutableStateFlow(ChefKitchen())
   override val chefKitchen: StateFlow<ChefKitchen> = _chefKitchen.asStateFlow()
 
-  private val _favoriteMotherIds = MutableStateFlow(setOf("m1"))
-  override val favoriteMotherIds: StateFlow<Set<String>> = _favoriteMotherIds.asStateFlow()
-
   private val _currentUser = MutableStateFlow<UserSession?>(null)
   override val currentUser: StateFlow<UserSession?> = _currentUser.asStateFlow()
 
   private var replyCounter = 0
-
-  override fun completeOnboarding() {
-    _onboardingCompleted.value = true
-  }
 
   override suspend fun login(phone: String, password: String): Result<UserSession> {
     delay(250)
@@ -128,27 +117,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
         }
       }
     }
-
-  override fun getImpactSummary(): Flow<ImpactSummary> =
-    orders.map { orderList ->
-      val totalSpent = orderList.sumOf { it.totalEgp }
-      val totalToMothers = orderList.sumOf { it.motherShareEgp }
-      val uniqueMothers = orderList.map { it.motherId }.toSet().size
-      ImpactSummary(
-        userOrdersCount = orderList.size,
-        userSpentEgp = totalSpent,
-        userToMothersEgp = totalToMothers,
-        mothersSupportedCount = uniqueMothers,
-        communityMealsCount = 4820 + orderList.size,
-        communityIncomeEgp = 742_500 + totalToMothers,
-      )
-    }
-
-  override fun toggleFavoriteMother(motherId: String) {
-    _favoriteMotherIds.update { current ->
-      if (motherId in current) current - motherId else current + motherId
-    }
-  }
 
   override fun addToBasket(dish: Dish) {
     if (!dish.isAvailableToday) return
@@ -260,7 +228,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
           if (thread.motherId == motherId) {
             thread.copy(
               messages = thread.messages + customerMsg,
-              unreadCount = 0,
               isMotherTyping = true,
             )
           } else {
@@ -275,7 +242,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
             motherEmoji = mother.avatarEmoji,
             kitchenName = mother.kitchenName,
             messages = listOf(customerMsg),
-            unreadCount = 0,
             isMotherTyping = true,
           ),
         ) + threads
@@ -304,12 +270,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
           thread
         }
       }
-    }
-  }
-
-  override fun markThreadAsRead(motherId: String) {
-    _chatThreads.update { threads ->
-      threads.map { if (it.motherId == motherId) it.copy(unreadCount = 0) else it }
     }
   }
 

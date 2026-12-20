@@ -19,7 +19,6 @@ import com.example.ablafahida.data.model.ChatThread
 import com.example.ablafahida.data.model.ChefKitchen
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.data.model.FoodCategory
-import com.example.ablafahida.data.model.ImpactSummary
 import com.example.ablafahida.data.model.Mother
 import com.example.ablafahida.data.model.Order
 import com.example.ablafahida.data.model.OrderStatus
@@ -47,9 +46,6 @@ class RemoteAblaFahidaRepository(
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-  private val _onboardingCompleted = MutableStateFlow(false)
-  override val onboardingCompleted: StateFlow<Boolean> = _onboardingCompleted.asStateFlow()
-
   private val _currentUser = MutableStateFlow<UserSession?>(null)
   override val currentUser: StateFlow<UserSession?> = _currentUser.asStateFlow()
 
@@ -70,9 +66,6 @@ class RemoteAblaFahidaRepository(
 
   private val _chefKitchen = MutableStateFlow(ChefKitchen())
   override val chefKitchen: StateFlow<ChefKitchen> = _chefKitchen.asStateFlow()
-
-  private val _favoriteMotherIds = MutableStateFlow<Set<String>>(emptySet())
-  override val favoriteMotherIds: StateFlow<Set<String>> = _favoriteMotherIds.asStateFlow()
 
   private val api: ApiService = ApiClient.create(
     baseUrl = baseUrl,
@@ -113,10 +106,6 @@ class RemoteAblaFahidaRepository(
       val remoteOrders = if (role == UserRole.CHEF) api.getChefOrders() else api.getMyOrders()
       _orders.value = remoteOrders.map { it.toOrder() }
     }
-  }
-
-  override fun completeOnboarding() {
-    _onboardingCompleted.value = true
   }
 
   override suspend fun login(phone: String, password: String): Result<UserSession> = runCatching {
@@ -187,16 +176,6 @@ class RemoteAblaFahidaRepository(
         )
       }
     }
-
-  override fun getImpactSummary(): Flow<ImpactSummary> = orders.map { list ->
-    val spent = list.sumOf { it.totalEgp }
-    val toMothers = list.sumOf { it.motherShareEgp }
-    ImpactSummary(list.size, spent, toMothers, list.map { it.motherId }.toSet().size, 4820 + list.size, 742_500 + toMothers)
-  }
-
-  override fun toggleFavoriteMother(motherId: String) {
-    _favoriteMotherIds.update { if (motherId in it) it - motherId else it + motherId }
-  }
 
   override fun addToBasket(dish: Dish) {
     if (!dish.isAvailableToday) return
@@ -296,12 +275,6 @@ class RemoteAblaFahidaRepository(
     runCatching {
       api.sendMessage(SendMessageRequest(kitchenId = motherId, text = trimmed))
       refreshChat(motherId)
-    }
-  }
-
-  override fun markThreadAsRead(motherId: String) {
-    _chatThreads.update { list ->
-      list.map { if (it.motherId == motherId) it.copy(unreadCount = 0) else it }
     }
   }
 

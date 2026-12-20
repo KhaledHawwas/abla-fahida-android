@@ -17,10 +17,6 @@ class MessagesViewModel(
 
   fun observeThread(motherId: String): Flow<ChatThread?> = repository.getChatThread(motherId)
 
-  fun markAsRead(motherId: String) {
-    repository.markThreadAsRead(motherId)
-  }
-
   fun sendMessage(motherId: String, text: String) {
     viewModelScope.launch {
       repository.sendMessage(motherId, text)
