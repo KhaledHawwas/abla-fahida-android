@@ -117,11 +117,11 @@ data class CreateOrderRequestDto(
 
 data class OrderItemDto(
   val id: Int = 0,
-  val dishId: Int,
-  val dishName: String,
-  val unitPrice: Double,
-  val quantity: Int,
-  val lineTotal: Double,
+  val dishId: Int? = null,
+  val dishName: String? = null,
+  val unitPrice: Double = 0.0,
+  val quantity: Int = 1,
+  val lineTotal: Double = 0.0,
 )
 
 data class OrderDto(

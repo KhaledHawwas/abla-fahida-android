@@ -204,7 +204,7 @@ class RemoteAblaFahidaRepository(
     _basket.update { current ->
       current.mapNotNull { item ->
         if (item.dish.id == dishId) {
-          val next = item.quantity + delta
+          val next = (item.quantity + delta).coerceAtMost(100)
           if (next > 0) item.copy(quantity = next) else null
         } else item
       }
@@ -216,8 +216,8 @@ class RemoteAblaFahidaRepository(
     if (items.isEmpty()) return null
     val kitchenId = items.first().dish.motherId.toIntOrNull() ?: return null
 
-    // أقرب موعد استلام بعد ساعتين بصيغة ISO-8601 UTC المطلوبة من السيرفر
-    val pickupUtc = formatUtcAfterHours(2)
+    // أقرب موعد استلام بعد ساعتين و 5 دقائق لتفادي فرق الثواني مع شرط السيرفر (>= ساعتين)
+    val pickupUtc = formatUtcAfterMinutes(125)
 
     return runCatching {
       val res = api.createOrder(
@@ -345,10 +345,10 @@ class RemoteAblaFahidaRepository(
     }
   }
 
-  private fun formatUtcAfterHours(hours: Long): String {
+  private fun formatUtcAfterMinutes(minutes: Long): String {
     val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
     sdf.timeZone = TimeZone.getTimeZone("UTC")
-    return sdf.format(Date(System.currentTimeMillis() + hours * 3_600_000L))
+    return sdf.format(Date(System.currentTimeMillis() + minutes * 60_000L))
   }
 }
 
@@ -382,9 +382,9 @@ private fun OrderDto.toOrder() = Order(
   items = items.map {
     BasketItem(
       dish = Dish(
-        id = it.dishId.toString(),
+        id = (it.dishId ?: it.id).toString(),
         motherId = kitchenId.toString(),
-        name = it.dishName,
+        name = it.dishName ?: "طبق",
         description = "",
         priceEgp = it.unitPrice.toInt(),
         category = FoodCategory.TAGINES,

@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 import kotlinx.coroutines.delay
@@ -92,7 +93,7 @@ fun ChatScreen(
       ) {
         OutlinedTextField(
           value = draft,
-          onValueChange = { draft = it },
+          onValueChange = { if (it.length <= ApiValidators.MESSAGE_MAX) draft = it },
           modifier = Modifier.weight(1f),
           placeholder = { Text("اكتب رسالة...") },
           shape = RoundedCornerShape(24.dp),
@@ -101,7 +102,7 @@ fun ChatScreen(
         Spacer(Modifier.width(8.dp))
         FilledIconButton(
           onClick = {
-            if (draft.isNotBlank()) {
+            if (ApiValidators.validateMessage(draft) == null) {
               viewModel.sendMessage(motherId, draft)
               draft = ""
             }

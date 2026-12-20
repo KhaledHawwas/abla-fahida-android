@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ablafahida.data.model.UserRole
 import com.example.ablafahida.data.model.UserSession
 import com.example.ablafahida.data.repository.AblaFahidaRepository
+import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,10 @@ class AuthViewModel(
   val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
   fun login(phone: String, password: String, onSuccess: (UserSession) -> Unit) {
+    ApiValidators.validateLogin(phone, password)?.let { err ->
+      _uiState.value = AuthUiState(errorMessage = err)
+      return
+    }
     viewModelScope.launch {
       _uiState.value = AuthUiState(isLoading = true)
       val result = repository.login(phone, password)
@@ -45,6 +50,10 @@ class AuthViewModel(
     role: UserRole,
     onSuccess: (UserSession) -> Unit,
   ) {
+    ApiValidators.validateRegister(name, phone, password)?.let { err ->
+      _uiState.value = AuthUiState(errorMessage = err)
+      return
+    }
     viewModelScope.launch {
       _uiState.value = AuthUiState(isLoading = true)
       val result = repository.register(name, phone, password, role)

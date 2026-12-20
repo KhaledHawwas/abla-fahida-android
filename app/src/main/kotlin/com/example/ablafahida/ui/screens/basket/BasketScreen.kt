@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
@@ -126,10 +127,15 @@ fun BasketScreen(
       }
 
       item {
+        val noteError = ApiValidators.validateOrderNote(state.note)
         OutlinedTextField(
           value = state.note,
-          onValueChange = viewModel::onNoteChange,
+          onValueChange = { if (it.length <= ApiValidators.ORDER_NOTES_MAX) viewModel.onNoteChange(it) },
           label = { Text("ملاحظة (اختياري)") },
+          isError = noteError != null,
+          supportingText = {
+            if (noteError != null) Text(noteError) else Text("${state.note.length}/${ApiValidators.ORDER_NOTES_MAX}")
+          },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
         )

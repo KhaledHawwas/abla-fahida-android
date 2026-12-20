@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.ablafahida.data.model.FoodCategory
+import com.example.ablafahida.data.validation.ApiValidators
 import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
 
@@ -48,7 +49,8 @@ fun ChefDishScreen(
   var isAvailableToday by remember { mutableStateOf(existing?.isAvailableToday ?: true) }
 
   val priceInt = priceText.toIntOrNull() ?: 0
-  val isValid = name.isNotBlank() && priceInt > 0
+  val validationError = ApiValidators.validateDish(name, description, priceInt)
+  val isValid = validationError == null
 
   Scaffold(
     topBar = {
@@ -134,6 +136,16 @@ fun ChefDishScreen(
           Switch(
             checked = isAvailableToday,
             onCheckedChange = { isAvailableToday = it },
+          )
+        }
+      }
+
+      if (validationError != null && (name.isNotEmpty() || priceText.isNotEmpty())) {
+        item {
+          Text(
+            text = validationError,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
           )
         }
       }

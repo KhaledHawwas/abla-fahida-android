@@ -2,8 +2,8 @@ package com.example.ablafahida.data.model
 
 // نوع المستخدم: عميل أو أم شيف
 enum class UserRole(val apiValue: String, val arabicLabel: String) {
-  CUSTOMER("customer", "عميل"),
-  CHEF("chef", "أم شيف");
+  CUSTOMER("Customer", "عميل"),
+  CHEF("Chef", "أم شيف");
 
   companion object {
     fun fromApi(value: String?): UserRole =

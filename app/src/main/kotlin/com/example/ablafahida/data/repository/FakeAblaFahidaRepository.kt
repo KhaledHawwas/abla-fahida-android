@@ -51,8 +51,8 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
   }
 
   override suspend fun login(phone: String, password: String): Result<UserSession> {
-    if (phone.isBlank() || password.length < 4) {
-      return Result.failure(IllegalArgumentException("أدخل رقم الموبايل وكلمة مرور (4 أحرف على الأقل)"))
+    com.example.ablafahida.data.validation.ApiValidators.validateLogin(phone, password)?.let {
+      return Result.failure(IllegalArgumentException(it))
     }
     val session = UserSession("fake_token", "u1", "مستخدم تجريبي", phone.trim(), UserRole.CUSTOMER)
     _currentUser.value = session
@@ -65,8 +65,8 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
     password: String,
     role: UserRole,
   ): Result<UserSession> {
-    if (name.isBlank() || phone.isBlank() || password.length < 4) {
-      return Result.failure(IllegalArgumentException("من فضلك أكمل جميع الحقول"))
+    com.example.ablafahida.data.validation.ApiValidators.validateRegister(name, phone, password)?.let {
+      return Result.failure(IllegalArgumentException(it))
     }
     val session = UserSession("fake_token", "u1", name.trim(), phone.trim(), role)
     _currentUser.value = session
@@ -116,7 +116,7 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
     _basket.update { current ->
       current.mapNotNull { item ->
         if (item.dish.id == dishId) {
-          val next = item.quantity + delta
+          val next = (item.quantity + delta).coerceAtMost(100)
           if (next > 0) item.copy(quantity = next) else null
         } else {
           item
