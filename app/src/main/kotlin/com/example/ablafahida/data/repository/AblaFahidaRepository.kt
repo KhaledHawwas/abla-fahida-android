@@ -54,7 +54,6 @@ interface AblaFahidaRepository {
     name: String,
     description: String,
     priceEgp: Int,
-    emoji: String,
     category: FoodCategory,
     servings: String,
     isAvailableToday: Boolean,

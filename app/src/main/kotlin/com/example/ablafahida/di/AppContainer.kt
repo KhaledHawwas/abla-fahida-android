@@ -21,7 +21,7 @@ enum class BackendMode(val label: String) {
 object AppContainer {
 
   // =========================================================================
-  // 🔄 Switch between Fake Data and Real REST API (change this one constant)
+  // Switch between Fake Data and Real REST API (change this one constant)
   //    false = FakeAblaFahidaRepository (works offline with sample data)
   //    true  = RemoteAblaFahidaRepository (Retrofit REST API)
   // =========================================================================

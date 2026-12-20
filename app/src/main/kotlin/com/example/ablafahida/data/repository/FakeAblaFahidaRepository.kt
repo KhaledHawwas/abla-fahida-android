@@ -85,7 +85,7 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
   override fun getChatThread(motherId: String): Flow<ChatThread?> =
     chatThreads.map { threads ->
       threads.find { it.motherId == motherId } ?: _mothers.value.find { it.id == motherId }?.let {
-        ChatThread(it.id, it.name, it.avatarEmoji, emptyList())
+        ChatThread(it.id, it.name, emptyList())
       }
     }
 
@@ -159,7 +159,7 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
 
     // رد تجريبي تلقائي من الأم
     delay(800)
-    val reply = ChatMessage("reply_${System.currentTimeMillis()}", "حاضر من عيني 🍲", false, "الآن")
+    val reply = ChatMessage("reply_${System.currentTimeMillis()}", "حاضر من عيني.", false, "الآن")
     appendMessage(mother, reply)
   }
 
@@ -169,7 +169,7 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
       if (exists) {
         threads.map { if (it.motherId == mother.id) it.copy(messages = it.messages + msg) else it }
       } else {
-        listOf(ChatThread(mother.id, mother.name, mother.avatarEmoji, listOf(msg))) + threads
+        listOf(ChatThread(mother.id, mother.name, listOf(msg))) + threads
       }
     }
   }
@@ -179,7 +179,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
     name: String,
     description: String,
     priceEgp: Int,
-    emoji: String,
     category: FoodCategory,
     servings: String,
     isAvailableToday: Boolean,
@@ -192,7 +191,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
               name = name.trim(),
               description = description.trim(),
               priceEgp = priceEgp,
-              emoji = emoji,
               category = category,
               servings = servings.trim(),
               isAvailableToday = isAvailableToday,
@@ -209,7 +207,6 @@ class FakeAblaFahidaRepository : AblaFahidaRepository {
         name = name.trim(),
         description = description.trim(),
         priceEgp = priceEgp,
-        emoji = emoji,
         category = category,
         servings = servings.trim().ifBlank { "يكفي فردين" },
         isAvailableToday = isAvailableToday,

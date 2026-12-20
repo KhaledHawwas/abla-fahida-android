@@ -64,7 +64,7 @@ fun AuthScreen(
   ) {
     Spacer(modifier = Modifier.height(12.dp))
     Text(
-      text = "أهلاً بك في أبلة فهيدة 🍲",
+      text = "أهلاً بك في أبلة فهيدة",
       style = MaterialTheme.typography.headlineSmall,
       color = MaterialTheme.colorScheme.primary,
       fontWeight = FontWeight.ExtraBold,
@@ -139,7 +139,7 @@ fun AuthScreen(
               selected = selectedRole == role,
               onClick = { selectedRole = role },
               label = {
-                Text(if (role == UserRole.CUSTOMER) "🍽️ عميل" else "👩‍🍳 أم شيف")
+                Text(role.arabicLabel)
               },
             )
           }

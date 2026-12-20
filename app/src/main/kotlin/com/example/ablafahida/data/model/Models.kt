@@ -21,14 +21,14 @@ data class UserSession(
 )
 
 // تصنيفات الأكل
-enum class FoodCategory(val label: String, val emoji: String) {
-  ALL("الكل", "🍽️"),
-  MAHSHI("محاشي", "🫑"),
-  TAGINES("طواجن", "🍲"),
-  MOLOKHIA("ملوخية وأرز", "🥬"),
-  GRILLS("مشويات", "🍗"),
-  BAKING("مخبوزات", "🫓"),
-  DESSERTS("حلويات", "🍮"),
+enum class FoodCategory(val label: String) {
+  ALL("الكل"),
+  MAHSHI("محاشي"),
+  TAGINES("طواجن"),
+  MOLOKHIA("ملوخية وأرز"),
+  GRILLS("مشويات"),
+  BAKING("مخبوزات"),
+  DESSERTS("حلويات"),
 }
 
 // نموذج الطبق
@@ -38,7 +38,6 @@ data class Dish(
   val name: String,
   val description: String,
   val priceEgp: Int,
-  val emoji: String,
   val category: FoodCategory,
   val servings: String,
   val isAvailableToday: Boolean = true,
@@ -51,7 +50,6 @@ data class Mother(
   val kitchenName: String,
   val area: String,
   val distanceKm: Double,
-  val avatarEmoji: String,
   val story: String,
   val rating: Double,
 )
@@ -110,7 +108,6 @@ data class ChatMessage(
 data class ChatThread(
   val motherId: String,
   val motherName: String,
-  val motherEmoji: String,
   val messages: List<ChatMessage>,
 ) {
   val lastMessage: String get() = messages.lastOrNull()?.text.orEmpty()

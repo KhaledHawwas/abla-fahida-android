@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.di.AppContainer
-import com.example.ablafahida.ui.components.EmojiAvatar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.AuthViewModel
 
 @Composable
@@ -40,7 +42,7 @@ fun AccountScreen(
     modifier = Modifier.fillMaxSize().padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
-    Text("حسابي 👤", style = MaterialTheme.typography.headlineSmall)
+    Text("حسابي", style = MaterialTheme.typography.headlineSmall)
 
     // بيانات الحساب المحفوظة في DataStore
     Card(
@@ -51,7 +53,7 @@ fun AccountScreen(
     ) {
       Column(modifier = Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          EmojiAvatar(emoji = if (currentUser != null) "🧑🏽" else "👋", sizeDp = 52)
+          IconAvatar(icon = Icons.Filled.Person, sizeDp = 52)
           Spacer(Modifier.width(12.dp))
           Column {
             Text(currentUser?.name?.ifBlank { "مستخدم" } ?: "زائر", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -81,7 +83,7 @@ fun AccountScreen(
       modifier = Modifier.fillMaxWidth().height(52.dp),
       shape = RoundedCornerShape(14.dp),
     ) {
-      Text("لوحة تحكم الأم الشيف 👩‍🍳", style = MaterialTheme.typography.titleMedium)
+      Text("لوحة تحكم الأم الشيف", style = MaterialTheme.typography.titleMedium)
     }
 
     Text(

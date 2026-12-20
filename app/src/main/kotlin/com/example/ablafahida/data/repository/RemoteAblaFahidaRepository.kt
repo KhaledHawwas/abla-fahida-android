@@ -132,7 +132,7 @@ class RemoteAblaFahidaRepository(
   override fun getChatThread(motherId: String): Flow<ChatThread?> =
     chatThreads.map { threads ->
       threads.find { it.motherId == motherId } ?: _mothers.value.find { it.id == motherId }?.let {
-        ChatThread(it.id, it.name, it.avatarEmoji, emptyList())
+        ChatThread(it.id, it.name, emptyList())
       }
     }
 
@@ -196,7 +196,7 @@ class RemoteAblaFahidaRepository(
       val msgs = api.getChatMessages(motherId).map {
         ChatMessage(it.id, it.text, it.isFromCustomer, it.createdAt ?: "الآن")
       }
-      val thread = ChatThread(mother.id, mother.name, mother.avatarEmoji, msgs)
+      val thread = ChatThread(mother.id, mother.name, msgs)
       _chatThreads.update { list -> listOf(thread) + list.filterNot { it.motherId == motherId } }
     }
   }
@@ -215,7 +215,6 @@ class RemoteAblaFahidaRepository(
     name: String,
     description: String,
     priceEgp: Int,
-    emoji: String,
     category: FoodCategory,
     servings: String,
     isAvailableToday: Boolean,
@@ -231,7 +230,7 @@ class RemoteAblaFahidaRepository(
 
   override fun toggleDishAvailability(dishId: String) {
     val dish = _dishes.value.find { it.id == dishId } ?: return
-    saveChefDish(dish.id, dish.name, dish.description, dish.priceEgp, dish.emoji, dish.category, dish.servings, !dish.isAvailableToday)
+    saveChefDish(dish.id, dish.name, dish.description, dish.priceEgp, dish.category, dish.servings, !dish.isAvailableToday)
   }
 
   override fun deleteChefDish(dishId: String) {
@@ -250,7 +249,6 @@ private fun KitchenDto.toMother() = Mother(
   kitchenName = kitchenName ?: name,
   area = area ?: "القاهرة",
   distanceKm = distanceKm ?: 1.5,
-  avatarEmoji = "👩‍🍳",
   story = story ?: "أكل بيتي طازة يوم بيوم.",
   rating = rating ?: 4.9,
 )
@@ -261,7 +259,6 @@ private fun DishDto.toDish() = Dish(
   name = name,
   description = description.orEmpty(),
   priceEgp = price,
-  emoji = "🍲",
   category = runCatching { FoodCategory.valueOf(category ?: "TAGINES") }.getOrDefault(FoodCategory.TAGINES),
   servings = servings ?: "يكفي فردين",
   isAvailableToday = isAvailableToday,
@@ -275,7 +272,7 @@ private fun OrderDto.toOrder() = Order(
   area = area ?: "القاهرة",
   items = items.map {
     BasketItem(
-      dish = Dish(it.dishId, kitchenId, it.dishName, "", it.price, "🍲", FoodCategory.TAGINES, ""),
+      dish = Dish(it.dishId, kitchenId, it.dishName, "", it.price, FoodCategory.TAGINES, ""),
       quantity = it.quantity,
     )
   },

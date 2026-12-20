@@ -49,7 +49,7 @@ fun OrdersScreen(
 
   Column(modifier = Modifier.fillMaxSize()) {
     Text(
-      text = "طلباتي 📦",
+      text = "طلباتي",
       style = MaterialTheme.typography.headlineSmall,
       modifier = Modifier.padding(16.dp),
     )

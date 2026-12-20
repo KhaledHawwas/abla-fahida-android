@@ -20,7 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingBasket
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,11 +39,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.Dish
 import com.example.ablafahida.ui.components.AblaTopBar
-import com.example.ablafahida.ui.components.EmojiAvatar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
 @Composable
@@ -88,11 +89,16 @@ fun MotherDetailScreen(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically) {
-                EmojiAvatar(emoji = currentMother.avatarEmoji, sizeDp = 56)
+                IconAvatar(sizeDp = 56)
                 Spacer(Modifier.width(12.dp))
                 Column {
                   Text(currentMother.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                  Text("${currentMother.area} • ⭐ ${currentMother.rating}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                  Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${currentMother.area} • ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.tertiary)
+                    Spacer(Modifier.width(2.dp))
+                    Text("${currentMother.rating}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                  }
                 }
               }
               Spacer(Modifier.height(10.dp))
@@ -111,7 +117,7 @@ fun MotherDetailScreen(
         }
 
         item {
-          Text("قائمة الأطباق 🍲", style = MaterialTheme.typography.titleLarge)
+          Text("قائمة الأطباق", style = MaterialTheme.typography.titleLarge)
         }
 
         items(dishes, key = { it.id }) { dish ->
@@ -163,7 +169,7 @@ private fun SimpleDishCard(
       modifier = Modifier.fillMaxWidth().padding(14.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text(dish.emoji, fontSize = 34.sp)
+      IconAvatar(icon = Icons.Filled.Restaurant, sizeDp = 44)
       Spacer(Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(dish.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)

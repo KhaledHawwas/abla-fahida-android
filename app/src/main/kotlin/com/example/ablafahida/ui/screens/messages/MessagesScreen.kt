@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.ablafahida.ui.components.EmojiAvatar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
 @Composable
@@ -38,7 +38,7 @@ fun MessagesScreen(
   val threads by viewModel.chatThreads.collectAsStateWithLifecycle()
 
   Column(modifier = Modifier.fillMaxSize()) {
-    Text("الرسائل 💬", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
+    Text("الرسائل", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
 
     if (threads.isEmpty()) {
       Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -54,7 +54,7 @@ fun MessagesScreen(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
           ) {
             Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-              EmojiAvatar(emoji = thread.motherEmoji, sizeDp = 48)
+              IconAvatar(sizeDp = 48)
               Spacer(Modifier.width(12.dp))
               Column(modifier = Modifier.weight(1f)) {
                 Text(thread.motherName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

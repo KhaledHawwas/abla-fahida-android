@@ -19,7 +19,6 @@ object MockData {
       kitchenName = "مطبخ أبلة فهيدة",
       area = "مصر الجديدة",
       distanceKm = 1.2,
-      avatarEmoji = "👵🏽",
       story = "بطبخ أكل بيتي بسمن بلدي وخضار طازة يوم بيوم من 25 سنة.",
       rating = 4.9,
     ),
@@ -29,7 +28,6 @@ object MockData {
       kitchenName = "حلة أم كريم",
       area = "المعادي",
       distanceKm = 2.4,
-      avatarEmoji = "👩🏽‍🍳",
       story = "بطبخ من البيت عشان أكون جنب ولادي وأقدم أكل بيتي نضيف.",
       rating = 4.8,
     ),
@@ -39,7 +37,6 @@ object MockData {
       kitchenName = "سفرة ماما سعاد",
       area = "الدقي",
       distanceKm = 3.1,
-      avatarEmoji = "🧕🏽",
       story = "متخصصة في الفطير المشلتت الفلاحي والطواجن والحلويات البيتي.",
       rating = 4.9,
     ),
@@ -49,21 +46,20 @@ object MockData {
       kitchenName = "مطبخ الخير - أم يوسف",
       area = "مدينة نصر",
       distanceKm = 4.0,
-      avatarEmoji = "👩🏻‍🍳",
       story = "أكل بيتي صحي وخفيف للطلبة والموظفين.",
       rating = 4.7,
     ),
   )
 
   val dishes: List<Dish> = listOf(
-    Dish("d1", "m1", "محشي ورق عنب بدبس الرمان", "ورق عنب طازة متسوي بشوربة لحمة بلدي.", 165, "🫑", FoodCategory.MAHSHI, "يكفي 2-3 أفراد", true),
-    Dish("d2", "m1", "طاجن بامية باللحمة الضاني", "بامية في صلصة طماطم طازة مع أرز بالشعرية.", 230, "🍲", FoodCategory.TAGINES, "يكفي فردين", true),
-    Dish("d3", "m1", "محشي كرنب بيتي", "كرنب بلدي بخلطة الخضرة والطماطم.", 135, "🥬", FoodCategory.MAHSHI, "يكفي 2-3 أفراد", false),
-    Dish("d4", "m2", "صينية مكرونة بشاميل", "بشاميل كريمي خفيف ولحمة بلدي صافي.", 185, "🍝", FoodCategory.TAGINES, "تكفي 3 أفراد", true),
-    Dish("d5", "m2", "ملوخية بالطشة + نص فرخة", "ملوخية خضراء مع أرز بالشعرية ونص فرخة محمرة.", 195, "🥣", FoodCategory.MOLOKHIA, "يكفي فردين", true),
-    Dish("d6", "m3", "فطير مشلتت بالسمن البلدي", "فطيرة كبيرة مورّقة مع عسل وطحينة.", 140, "🫓", FoodCategory.BAKING, "تكفي 3 أفراد", true),
-    Dish("d7", "m3", "طاجن أم علي بالمكسرات", "رقاق محمص بلبن ومكسرات وقشطة بلدي.", 95, "🍮", FoodCategory.DESSERTS, "يكفي فردين", true),
-    Dish("d8", "m4", "شيش طاووق + أرز بسمتي", "فراخ مشوية متبلة بزبادي مع أرز بسمتي.", 175, "🍗", FoodCategory.GRILLS, "يكفي فردين", true),
+    Dish("d1", "m1", "محشي ورق عنب بدبس الرمان", "ورق عنب طازة متسوي بشوربة لحمة بلدي.", 165, FoodCategory.MAHSHI, "يكفي 2-3 أفراد", true),
+    Dish("d2", "m1", "طاجن بامية باللحمة الضاني", "بامية في صلصة طماطم طازة مع أرز بالشعرية.", 230, FoodCategory.TAGINES, "يكفي فردين", true),
+    Dish("d3", "m1", "محشي كرنب بيتي", "كرنب بلدي بخلطة الخضرة والطماطم.", 135, FoodCategory.MAHSHI, "يكفي 2-3 أفراد", false),
+    Dish("d4", "m2", "صينية مكرونة بشاميل", "بشاميل كريمي خفيف ولحمة بلدي صافي.", 185, FoodCategory.TAGINES, "تكفي 3 أفراد", true),
+    Dish("d5", "m2", "ملوخية بالطشة + نص فرخة", "ملوخية خضراء مع أرز بالشعرية ونص فرخة محمرة.", 195, FoodCategory.MOLOKHIA, "يكفي فردين", true),
+    Dish("d6", "m3", "فطير مشلتت بالسمن البلدي", "فطيرة كبيرة مورّقة مع عسل وطحينة.", 140, FoodCategory.BAKING, "تكفي 3 أفراد", true),
+    Dish("d7", "m3", "طاجن أم علي بالمكسرات", "رقاق محمص بلبن ومكسرات وقشطة بلدي.", 95, FoodCategory.DESSERTS, "يكفي فردين", true),
+    Dish("d8", "m4", "شيش طاووق + أرز بسمتي", "فراخ مشوية متبلة بزبادي مع أرز بسمتي.", 175, FoodCategory.GRILLS, "يكفي فردين", true),
   )
 
   val initialOrders: List<Order> = listOf(
@@ -97,10 +93,9 @@ object MockData {
     ChatThread(
       motherId = "m1",
       motherName = "أبلة فهيدة",
-      motherEmoji = "👵🏽",
       messages = listOf(
         ChatMessage("msg1", "السلام عليكم، هل ورق العنب فيه شطة؟", true, "2:10 م"),
-        ChatMessage("msg2", "وعليكم السلام، لا من غير شطة خالص 🍋", false, "2:12 م"),
+        ChatMessage("msg2", "وعليكم السلام، لا من غير شطة خالص.", false, "2:12 م"),
       ),
     ),
   )

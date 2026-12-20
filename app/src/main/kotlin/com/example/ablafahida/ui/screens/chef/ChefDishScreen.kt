@@ -28,12 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ablafahida.data.model.FoodCategory
 import com.example.ablafahida.ui.components.AblaTopBar
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
-
-private val dishEmojis = listOf("🍲", "🫑", "🍝", "🍗", "🫓", "🥣", "🍮", "🍨", "🥗")
 
 @Composable
 fun ChefDishScreen(
@@ -47,7 +44,6 @@ fun ChefDishScreen(
   var description by remember { mutableStateOf(existing?.description.orEmpty()) }
   var priceText by remember { mutableStateOf(existing?.priceEgp?.toString().orEmpty()) }
   var servings by remember { mutableStateOf(existing?.servings ?: "يكفي فردين") }
-  var selectedEmoji by remember { mutableStateOf(existing?.emoji ?: "🍲") }
   var selectedCategory by remember { mutableStateOf(existing?.category ?: FoodCategory.TAGINES) }
   var isAvailableToday by remember { mutableStateOf(existing?.isAvailableToday ?: true) }
 
@@ -57,7 +53,7 @@ fun ChefDishScreen(
   Scaffold(
     topBar = {
       AblaTopBar(
-        title = if (existing == null) "إضافة طبق جديد 🍲" else "تعديل الطبق",
+        title = if (existing == null) "إضافة طبق جديد" else "تعديل الطبق",
         onBack = onBack,
       )
     },
@@ -69,19 +65,6 @@ fun ChefDishScreen(
       contentPadding = PaddingValues(16.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      item {
-        Text("اختاري رمز الطبق", style = MaterialTheme.typography.titleSmall)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          items(dishEmojis) { emoji ->
-            FilterChip(
-              selected = selectedEmoji == emoji,
-              onClick = { selectedEmoji = emoji },
-              label = { Text(emoji, fontSize = 22.sp) },
-            )
-          }
-        }
-      }
-
       item {
         OutlinedTextField(
           value = name,
@@ -110,11 +93,6 @@ fun ChefDishScreen(
           value = priceText,
           onValueChange = { priceText = it.filter(Char::isDigit) },
           label = { Text("السعر بالجنيه المصري (ج.م)") },
-          supportingText = {
-            if (priceInt > 0) {
-              Text("صافي ربحك (85%): ${(priceInt * 85) / 100} ج.م 💚")
-            }
-          },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(14.dp),
@@ -140,7 +118,7 @@ fun ChefDishScreen(
             FilterChip(
               selected = selectedCategory == cat,
               onClick = { selectedCategory = cat },
-              label = { Text("${cat.emoji} ${cat.label}") },
+              label = { Text(cat.label) },
             )
           }
         }
@@ -168,7 +146,6 @@ fun ChefDishScreen(
               name = name,
               description = description,
               priceEgp = priceInt,
-              emoji = selectedEmoji,
               category = selectedCategory,
               servings = servings,
               isAvailableToday = isAvailableToday,
@@ -178,11 +155,11 @@ fun ChefDishScreen(
           enabled = isValid,
           modifier = Modifier
             .fillMaxWidth()
-            .height(54.dp),
-          shape = RoundedCornerShape(16.dp),
+            .height(52.dp),
+          shape = RoundedCornerShape(14.dp),
         ) {
           Text(
-            text = if (existing == null) "حفظ وإضافة الطبق ✅" else "حفظ التعديلات ✅",
+            text = if (existing == null) "حفظ وإضافة الطبق" else "حفظ التعديلات",
             style = MaterialTheme.typography.titleMedium,
           )
         }

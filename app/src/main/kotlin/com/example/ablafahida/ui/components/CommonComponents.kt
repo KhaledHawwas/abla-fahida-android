@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -21,9 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ablafahida.data.model.OrderStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,10 +69,11 @@ fun OrderStatusChip(status: OrderStatus) {
 }
 
 @Composable
-fun EmojiAvatar(
-  emoji: String,
+fun IconAvatar(
+  icon: ImageVector = Icons.Filled.Storefront,
   sizeDp: Int = 52,
   backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
+  iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
   Box(
     modifier = Modifier
@@ -80,6 +82,11 @@ fun EmojiAvatar(
       .background(backgroundColor),
     contentAlignment = Alignment.Center,
   ) {
-    Text(text = emoji, fontSize = (sizeDp * 0.48f).sp)
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = iconTint,
+      modifier = Modifier.size((sizeDp * 0.52f).dp),
+    )
   }
 }

@@ -41,7 +41,6 @@ class FakeAblaFahidaRepositoryTest {
       name = "محشي مشكل",
       description = "كوسة وباذنجان وفلفل",
       priceEgp = 150,
-      emoji = "🫑",
       category = FoodCategory.MAHSHI,
       servings = "يكفي 3 أفراد",
       isAvailableToday = true,

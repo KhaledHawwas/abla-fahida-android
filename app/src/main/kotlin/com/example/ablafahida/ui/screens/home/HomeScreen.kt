@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.FoodCategory
 import com.example.ablafahida.data.model.Mother
-import com.example.ablafahida.ui.components.EmojiAvatar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
 @Composable
@@ -58,12 +58,8 @@ fun HomeScreen(
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       item {
-        Text("أبلة فهيدة 🍲", style = MaterialTheme.typography.headlineSmall)
-        Text(
-          text = "اختار مطبخ بيتي قريب منك",
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text("أبلة فهيدة", style = MaterialTheme.typography.headlineSmall)
+
       }
 
       // شريط البحث
@@ -86,7 +82,7 @@ fun HomeScreen(
             FilterChip(
               selected = category == state.selectedCategory,
               onClick = { viewModel.onCategoryChange(category) },
-              label = { Text("${category.emoji} ${category.label}") },
+              label = { Text(category.label) },
             )
           }
         }
@@ -141,7 +137,7 @@ private fun KitchenCard(mother: Mother, onClick: () -> Unit) {
       modifier = Modifier.padding(14.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      EmojiAvatar(emoji = mother.avatarEmoji, sizeDp = 54)
+      IconAvatar(sizeDp = 54)
       Spacer(Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(mother.kitchenName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

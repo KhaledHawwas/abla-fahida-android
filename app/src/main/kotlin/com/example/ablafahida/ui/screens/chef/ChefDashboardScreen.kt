@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -35,10 +36,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.data.model.OrderStatus
 import com.example.ablafahida.ui.components.AblaTopBar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.components.OrderStatusChip
 import com.example.ablafahida.ui.viewmodel.ChefViewModel
 
@@ -52,7 +53,7 @@ fun ChefDashboardScreen(
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
   Scaffold(
-    topBar = { AblaTopBar(title = "لوحة الأم الشيف 👩‍🍳", onBack = onBack) },
+    topBar = { AblaTopBar(title = "لوحة الأم الشيف", onBack = onBack) },
     floatingActionButton = {
       ExtendedFloatingActionButton(
         onClick = onAddDish,
@@ -81,7 +82,7 @@ fun ChefDashboardScreen(
       }
 
       // الطلبات الواردة
-      item { Text("الطلبات الواردة 📦", style = MaterialTheme.typography.titleLarge) }
+      item { Text("الطلبات الواردة", style = MaterialTheme.typography.titleLarge) }
 
       items(state.incomingOrders, key = { it.id }) { order ->
         Card(
@@ -118,7 +119,7 @@ fun ChefDashboardScreen(
       }
 
       // إدارة الأطباق
-      item { Text("أطباقي 🍲", style = MaterialTheme.typography.titleLarge) }
+      item { Text("أطباقي", style = MaterialTheme.typography.titleLarge) }
 
       items(state.myDishes, key = { it.id }) { dish ->
         Card(
@@ -129,7 +130,7 @@ fun ChefDashboardScreen(
         ) {
           Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-              Text(dish.emoji, fontSize = 30.sp)
+              IconAvatar(icon = Icons.Filled.Restaurant, sizeDp = 42)
               Spacer(Modifier.width(10.dp))
               Column(modifier = Modifier.weight(1f)) {
                 Text(dish.name, fontWeight = FontWeight.Bold)

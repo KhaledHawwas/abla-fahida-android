@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,9 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ablafahida.ui.components.AblaTopBar
+import com.example.ablafahida.ui.components.IconAvatar
 import com.example.ablafahida.ui.viewmodel.CustomerViewModel
 
 @Composable
@@ -50,11 +51,11 @@ fun BasketScreen(
   val state by viewModel.basketState.collectAsStateWithLifecycle()
 
   Scaffold(
-    topBar = { AblaTopBar(title = "سلة الطلب 🧺", onBack = onBack) },
+    topBar = { AblaTopBar(title = "سلة الطلب", onBack = onBack) },
   ) { innerPadding ->
     if (state.items.isEmpty()) {
       Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-        Text("السلة فاضية حالياً 🍲", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("السلة فاضية حالياً", color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       return@Scaffold
     }
@@ -83,7 +84,7 @@ fun BasketScreen(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Text(item.dish.emoji, fontSize = 28.sp)
+            IconAvatar(icon = Icons.Filled.Restaurant, sizeDp = 40)
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
               Text(item.dish.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)

@@ -47,12 +47,11 @@ class ChefViewModel(
     name: String,
     description: String,
     priceEgp: Int,
-    emoji: String,
     category: FoodCategory,
     servings: String,
     isAvailableToday: Boolean,
   ) {
-    repository.saveChefDish(existingDishId, name, description, priceEgp, emoji, category, servings, isAvailableToday)
+    repository.saveChefDish(existingDishId, name, description, priceEgp, category, servings, isAvailableToday)
   }
 
   fun toggleAvailability(dishId: String) = repository.toggleDishAvailability(dishId)
