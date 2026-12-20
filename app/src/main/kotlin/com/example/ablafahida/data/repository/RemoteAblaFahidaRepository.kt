@@ -40,7 +40,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * مستودع يتصل بالباك إند الحقيقي (http://tabkht-bayt.doasp.net) عبر Retrofit + Gson،
+ * مستودع يتصل بالباك إند الحقيقي (https://tabkht-bayt.doasp.net) عبر Retrofit + Gson،
  * ويحفظ التوكن والدور في DataStore عبر [SessionStore].
  */
 class RemoteAblaFahidaRepository(

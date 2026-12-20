@@ -12,8 +12,8 @@ import java.util.concurrent.TimeUnit
  */
 object ApiClient {
 
-  // Live backend server URL (http://tabkht-bayt.doasp.net/swagger)
-  const val DEFAULT_BASE_URL = "http://tabkht-bayt.doasp.net/"
+  // Live backend server URL (https://tabkht-bayt.doasp.net/swagger)
+  const val DEFAULT_BASE_URL = "https://tabkht-bayt.doasp.net/"
 
   fun create(
     baseUrl: String = DEFAULT_BASE_URL,
